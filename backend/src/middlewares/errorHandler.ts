@@ -12,9 +12,19 @@ function toValidationDetails(error: ZodError): ValidationErrorDetail[] {
   }));
 }
 
+/** express.json() marca así el cuerpo que no se puede leer como JSON. */
+function isInvalidJsonError(err: unknown): boolean {
+  return err instanceof SyntaxError && 'type' in err && err.type === 'entity.parse.failed';
+}
+
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof ZodErrorClass) {
     const body: ErrorResponse = { error: 'Datos inválidos', details: toValidationDetails(err) };
+    res.status(400).json(body);
+    return;
+  }
+  if (isInvalidJsonError(err)) {
+    const body: ErrorResponse = { error: 'El cuerpo del pedido no es un JSON válido' };
     res.status(400).json(body);
     return;
   }
