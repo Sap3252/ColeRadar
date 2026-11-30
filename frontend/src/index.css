@@ -148,3 +148,46 @@
 .place-marker--featured {
   fill: oklch(0.769 0.188 70.08);
 }
+
+/* Tramos del viaje en el planificador: colectivo y bici en línea llena, caminata punteada. */
+.trip-leg {
+  stroke-width: 5;
+  stroke-opacity: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.trip-leg--bus {
+  stroke: oklch(0.546 0.245 262.881);
+}
+
+.trip-leg--bike {
+  stroke: oklch(0.627 0.194 149.214);
+}
+
+.trip-leg--walk {
+  stroke: oklch(0.446 0.03 256.802);
+  stroke-width: 4;
+  stroke-dasharray: 1 8;
+}
+
+.trip-stop {
+  fill: white;
+  fill-opacity: 1;
+  stroke: oklch(0.546 0.245 262.881);
+  stroke-width: 3;
+}
+
+.trip-endpoint {
+  fill-opacity: 1;
+  stroke: white;
+  stroke-width: 3;
+}
+
+.trip-endpoint--origin {
+  fill: oklch(0.205 0 0);
+}
+
+.trip-endpoint--destination {
+  fill: oklch(0.577 0.245 27.325);
+}
