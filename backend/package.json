@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "API de ColeRadar (Express + TypeScript)",
   "scripts": {
+    "seed:notices": "tsx src/seeds/seedNotices.ts",
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
