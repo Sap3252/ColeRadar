@@ -12,6 +12,7 @@ import {
   type RawStop,
 } from './municipalApi.js';
 import { buildRouteLegs } from './routeDirections.js';
+import { createMongoStore } from './transitCacheStore.js';
 
 // RNF-11: líneas, paradas y recorridos casi no cambian; los arribos, sí.
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -22,9 +23,24 @@ const ALL_LINES_KEY = 'all';
 // Los ids de la API municipal son números: cualquier otra cosa no existe y no vale la pena consultarla.
 const NUMERIC_ID = /^\d+$/;
 
-const linesCache = createCache<Line[]>({ ttlMs: DAY_MS, maxEntries: 1 });
-const routesCache = createCache<LineRoute | null>({ ttlMs: DAY_MS, maxEntries: 100 });
-const stopsCache = createCache<Stop | null>({ ttlMs: DAY_MS, maxEntries: 5_000 });
+// Líneas, recorridos y paradas también se guardan en Mongo: si el servidor se reinicia (Render lo
+// duerme) y la API municipal está caída, se sigue mostrando el último dato bueno.
+const linesCache = createCache<Line[]>({
+  ttlMs: DAY_MS,
+  maxEntries: 1,
+  persistentStore: createMongoStore('lines'),
+});
+const routesCache = createCache<LineRoute | null>({
+  ttlMs: DAY_MS,
+  maxEntries: 100,
+  persistentStore: createMongoStore('route'),
+});
+const stopsCache = createCache<Stop | null>({
+  ttlMs: DAY_MS,
+  maxEntries: 5_000,
+  persistentStore: createMongoStore('stop'),
+});
+// Los arribos no: un "llega en 3 minutos" viejo confunde más de lo que ayuda.
 const arrivalsCache = createCache<Arrival[]>({ ttlMs: ARRIVALS_TTL_MS, maxEntries: 2_000 });
 
 const toLine = ({ id, nombreEmpresa, nombre, color }: RawLine): Line => ({
