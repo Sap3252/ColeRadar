@@ -4,5 +4,8 @@
   "installCommand": "cd .. && npm ci",
   "buildCommand": "cd .. && npm run build:frontend",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://coleradar-api.onrender.com/api/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }
