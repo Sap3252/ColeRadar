@@ -8,6 +8,7 @@ import { notFound } from './middlewares/notFound.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { noticesRouter } from './modules/notices/notice.routes.js';
 import { placesRouter } from './modules/places/place.routes.js';
+import { transitRouter } from './modules/transit/transit.routes.js';
 
 export const app = express();
 
@@ -27,6 +28,7 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/notices', noticesRouter);
 app.use('/api/places', placesRouter);
+app.use('/api/transit', transitRouter);
 
 app.use(notFound);
 app.use(errorHandler);
