@@ -11,6 +11,10 @@ export const PATHS = {
   adminPlaces: '/admin/lugares',
   adminNewPlace: '/admin/lugares/nuevo',
   adminEditPlace: '/admin/lugares/:id/editar',
+  adminNotices: '/admin/avisos',
+  adminNewNotice: '/admin/avisos/nuevo',
+  adminEditNotice: '/admin/avisos/:id/editar',
 } as const
 
 export const getEditPlacePath = (id: string) => generatePath(PATHS.adminEditPlace, { id })
+export const getEditNoticePath = (id: string) => generatePath(PATHS.adminEditNotice, { id })

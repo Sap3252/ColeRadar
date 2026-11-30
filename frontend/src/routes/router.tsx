@@ -2,6 +2,9 @@ import { ADMIN_ROLE } from '@coleradar/shared'
 import { createBrowserRouter } from 'react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { AdminPage } from '@/pages/admin/AdminPage'
+import { AdminNoticesPage } from '@/pages/admin/notices/AdminNoticesPage'
+import { EditNoticePage } from '@/pages/admin/notices/EditNoticePage'
+import { NewNoticePage } from '@/pages/admin/notices/NewNoticePage'
 import { AdminPlacesPage } from '@/pages/admin/places/AdminPlacesPage'
 import { EditPlacePage } from '@/pages/admin/places/EditPlacePage'
 import { NewPlacePage } from '@/pages/admin/places/NewPlacePage'
@@ -36,6 +39,9 @@ export const router = createBrowserRouter([
           { path: PATHS.adminPlaces, element: <AdminPlacesPage /> },
           { path: PATHS.adminNewPlace, element: <NewPlacePage /> },
           { path: PATHS.adminEditPlace, element: <EditPlacePage /> },
+          { path: PATHS.adminNotices, element: <AdminNoticesPage /> },
+          { path: PATHS.adminNewNotice, element: <NewNoticePage /> },
+          { path: PATHS.adminEditNotice, element: <EditNoticePage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },
