@@ -6,6 +6,7 @@ import { auth } from './config/auth.js';
 import { env } from './config/env.js';
 import { notFound } from './middlewares/notFound.js';
 import { errorHandler } from './middlewares/errorHandler.js';
+import { noticesRouter } from './modules/notices/notice.routes.js';
 
 export const app = express();
 
@@ -23,7 +24,7 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-//app.use('/api/notices', noticesRouter), etc.
+app.use('/api/notices', noticesRouter);
 
 app.use(notFound);
 app.use(errorHandler);
