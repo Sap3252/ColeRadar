@@ -9,7 +9,8 @@ export const TRIP_MODES = ['bus', 'walk', 'bike'] as const
 export type TripMode = (typeof TRIP_MODES)[number]
 export const DEFAULT_TRIP_MODE: TripMode = 'bus'
 
-const MIN_GEOCODE_LENGTH = 3
+/** Con menos letras la búsqueda de direcciones devuelve demasiado. */
+export const MIN_GEOCODE_LENGTH = 3
 
 /** Un punto viaja en la URL como "lat,lng", por ejemplo ?from=-32.9555,-60.648 */
 const splitCoordinates = (value: unknown) => {
