@@ -1,9 +1,10 @@
 import { z } from 'zod';
+import { env } from '../../config/env.js';
 import { HttpError } from '../../utils/HttpError.js';
 
 // API interna de la Municipalidad, la misma que usa ¿Cuándo llega? No requiere clave ni está documentada:
-// los endpoints se relevaron del sitio oficial Cómo llego.
-const BASE_URL = 'https://ws.rosario.gob.ar/ubicaciones/public';
+// los endpoints se relevaron del sitio oficial Cómo llego. La dirección sale del .env (ver env.ts).
+const BASE_URL = env.MUNICIPAL_API_URL;
 const REQUEST_TIMEOUT_MS = 8_000;
 // La API agrupa todo bajo la empresa 1, aunque cada línea la opere MOVI o Rosario Bus.
 const COMPANY_ID = '1';
