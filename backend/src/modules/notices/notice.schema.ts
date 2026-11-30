@@ -1,11 +1,6 @@
 import { paginationQuerySchema } from '@coleradar/shared';
 import { z } from 'zod';
-
-/** Parámetro de la URL que solo acepta "true" o "false" y lo convierte en booleano. */
-const booleanQueryParam = (name: string) =>
-  z
-    .enum(['true', 'false'], { error: `${name} debe ser true o false` })
-    .transform((value) => value === 'true');
+import { booleanQueryParam } from '../../utils/queryParams.js';
 
 export const listNoticesQuerySchema = paginationQuerySchema.extend({
   /** Solo los avisos que afectan a esta línea, por ejemplo "101 NEGRO". */
