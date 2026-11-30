@@ -1,4 +1,4 @@
-import { MAX_LIMIT, type Place } from '@coleradar/shared'
+import { DEFAULT_LIMIT, type Place } from '@coleradar/shared'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -8,9 +8,13 @@ import { LoadError } from '@/components/feedback/LoadError'
 import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
 import { BackLink } from '@/components/layout/BackLink'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { Pagination } from '@/components/layout/Pagination'
 import { ConfirmDeleteModal, type DeleteMode } from '@/components/modals/ConfirmDeleteModal'
 import { AdminPlaceItem } from '@/components/places/AdminPlaceItem'
 import { Button } from '@/components/ui/button'
+import { useKeepPageInRange } from '@/hooks/useKeepPageInRange'
+import { usePageParam } from '@/hooks/usePageParam'
+import { cn } from '@/lib/utils'
 import { PATHS } from '@/routes/paths'
 import { getApiErrorMessage } from '@/services/apiErrors'
 import { useDeletePlaceMutation, useListPlacesQuery } from '@/services/placesApi'
@@ -32,10 +36,12 @@ function NewPlaceButton() {
 }
 
 export function AdminPlacesPage() {
-  // Hasta sumar la paginación se piden todos los que entran en una página de la API.
-  const { data, isLoading, isError, refetch } = useListPlacesQuery({ limit: MAX_LIMIT })
+  const [page, setPage] = usePageParam()
+  const { data, isLoading, isFetching, isError, refetch } = useListPlacesQuery({ page, limit: DEFAULT_LIMIT })
   const [deletePlace, { isLoading: isDeleting }] = useDeletePlaceMutation()
   const [placeToDelete, setPlaceToDelete] = useState<Place | null>(null)
+
+  useKeepPageInRange(page, data?.totalPages ?? 0, setPage)
 
   const handleConfirmDelete = async (mode: DeleteMode) => {
     if (!placeToDelete) return
@@ -51,7 +57,7 @@ export function AdminPlacesPage() {
   const renderContent = () => {
     if (isLoading) return <LoadingIndicator message="Cargando lugares…" />
     if (isError || !data) return <LoadError message="No pudimos cargar los lugares." onRetry={refetch} />
-    if (data.data.length === 0) {
+    if (data.total === 0) {
       return (
         <EmptyState
           title="Todavía no hay lugares"
@@ -60,12 +66,17 @@ export function AdminPlacesPage() {
         />
       )
     }
+    // Página vacía con lugares en otras: useKeepPageInRange ya está pasando a la última página.
+    if (data.data.length === 0) return <LoadingIndicator message="Cargando lugares…" />
     return (
-      <ul className="divide-y rounded-xl border">
-        {data.data.map((place) => (
-          <AdminPlaceItem key={place.id} place={place} onDelete={setPlaceToDelete} />
-        ))}
-      </ul>
+      <>
+        <ul className={cn('divide-y rounded-xl border transition-opacity', isFetching && 'opacity-60')}>
+          {data.data.map((place) => (
+            <AdminPlaceItem key={place.id} place={place} onDelete={setPlaceToDelete} />
+          ))}
+        </ul>
+        <Pagination page={page} totalPages={data.totalPages} onPageChange={setPage} />
+      </>
     )
   }
 
