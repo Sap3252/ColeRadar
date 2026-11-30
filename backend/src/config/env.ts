@@ -8,6 +8,16 @@ const envSchema = z.object({
   FRONTEND_URL: z.url(),
   BETTER_AUTH_SECRET: z.string().min(32, 'BETTER_AUTH_SECRET debe tener al menos 32 caracteres'),
   BETTER_AUTH_URL: z.url(),
+  // Dirección de la API municipal. La API no le responde al servidor de Render, así que en producción
+  // se pasa por Vercel (https://cole-radar.vercel.app/municipal), que reenvía los pedidos.
+  // Vacía cuenta como no definida, y la barra final se quita para poder sumarle las rutas ("/lineas").
+  MUNICIPAL_API_URL: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z
+      .url()
+      .default('https://ws.rosario.gob.ar/ubicaciones/public')
+      .transform((url) => url.replace(/\/+$/, '')),
+  ),
   // Solo las usa el seed (npm run seed); el servidor arranca sin ellas.
   SEED_ADMIN_PASSWORD: z.string().min(8, 'SEED_ADMIN_PASSWORD debe tener al menos 8 caracteres').optional(),
   SEED_USER_PASSWORD: z.string().min(8, 'SEED_USER_PASSWORD debe tener al menos 8 caracteres').optional(),
