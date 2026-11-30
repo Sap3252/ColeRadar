@@ -27,7 +27,7 @@ const routesCache = createCache<LineRoute | null>({ ttlMs: DAY_MS, maxEntries: 1
 const stopsCache = createCache<Stop | null>({ ttlMs: DAY_MS, maxEntries: 5_000 });
 const arrivalsCache = createCache<Arrival[]>({ ttlMs: ARRIVALS_TTL_MS, maxEntries: 2_000 });
 
-const toLine = ({ id, nombreEmpresa, nombre, color }: RawLine): Line => ({
+export const toLine = ({ id, nombreEmpresa, nombre, color }: RawLine): Line => ({
   id,
   company: nombreEmpresa,
   name: nombre,

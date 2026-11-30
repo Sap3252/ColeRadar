@@ -12,7 +12,7 @@ const WGS84 = { usarCoordenadasWGS84: 'true' };
 const UNAVAILABLE_MESSAGE =
   'El servicio de transporte de la Municipalidad no responde. Probá de nuevo en unos minutos.';
 
-const rawLineSchema = z.object({
+export const rawLineSchema = z.object({
   id: z.string(),
   nombreEmpresa: z.string(),
   nombre: z.string(),
@@ -67,7 +67,7 @@ export type RawArrivals = z.infer<typeof rawArrivalsSchema>;
  * el cuerpo vacío: en ese caso devuelve null. Si la API no responde, falla o cambió el formato de
  * los datos, tira un 503.
  */
-async function request<T>(path: string, schema: z.ZodType<T>, params: Record<string, string> = {}): Promise<T | null> {
+export async function request<T>(path: string, schema: z.ZodType<T>, params: Record<string, string> = {}): Promise<T | null> {
   const url = `${BASE_URL}${path}?${new URLSearchParams(params)}`;
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
