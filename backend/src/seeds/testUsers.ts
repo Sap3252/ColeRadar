@@ -49,7 +49,7 @@ async function ensureUser({ name, email, password, passwordVariable, role }: Tes
 }
 
 /** Usuarios de prueba para la corrección: uno admin y uno user. */
-export async function seedUsers(): Promise<{ adminId: string }> {
+export async function seedTestUsers(): Promise<{ adminId: string }> {
   const adminId = await ensureUser(TEST_ADMIN);
   await ensureUser(TEST_USER);
   return { adminId };

@@ -1,13 +1,15 @@
-import { createNoticeSchema, type CreateNoticeInput } from '@coleradar/shared';
-import { NoticeModel } from '../modules/notices/notice.model.js';
+import type { CreateNoticeInput } from '@coleradar/shared';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Fecha relativa al momento de correr el seed, para que siempre haya avisos vigentes. */
 const daysFromNow = (days: number) => new Date(Date.now() + days * DAY_MS);
 
-// Los nombres de línea son los que publica la API municipal (consultados en /cuandollega).
-const sampleNotices = (): CreateNoticeInput[] => [
+/**
+ * Avisos de ejemplo. Es una función y no una lista fija porque las fechas se calculan al correr
+ * el seed. Los nombres de línea son los que publica la API municipal (consultados en /cuandollega).
+ */
+export const buildSeedNotices = (): CreateNoticeInput[] => [
   {
     title: 'Paro de transporte por asamblea gremial',
     description:
@@ -96,26 +98,3 @@ const sampleNotices = (): CreateNoticeInput[] => [
     priority: 1,
   },
 ];
-
-/**
- * Carga los avisos de ejemplo a nombre del admin de prueba. Se identifican por título: correr el
- * seed de nuevo actualiza sus fechas y los vuelve a activar en lugar de duplicarlos.
- */
-export async function seedNotices(adminId: string): Promise<void> {
-  const notices = sampleNotices().map((notice) => createNoticeSchema.parse(notice));
-
-  const result = await NoticeModel.bulkWrite(
-    notices.map((notice) => ({
-      updateOne: {
-        filter: { title: notice.title },
-        update: {
-          $set: { ...notice, active: true, createdBy: adminId },
-          $unset: { deletedAt: '', ...(notice.endsAt ? {} : { endsAt: '' }) },
-        },
-        upsert: true,
-      },
-    })),
-  );
-
-  console.log(`Avisos: ${result.upsertedCount} creados y ${result.matchedCount} actualizados`);
-}

@@ -15,6 +15,6 @@
     "build:frontend": "npm run build -w @coleradar/frontend",
     "dev:backend": "npm run dev -w @coleradar/backend",
     "build:backend": "npm run build -w @coleradar/backend",
-    "seed": "npm run seed -w @coleradar/backend"
+    "seed": "npm run seed:notices -w @coleradar/backend && npm run seed:places --if-present -w @coleradar/backend"
   }
 }
