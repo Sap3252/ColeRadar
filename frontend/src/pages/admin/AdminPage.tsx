@@ -1,4 +1,4 @@
-import { ChevronRight, MapPin, type LucideIcon } from 'lucide-react'
+import { ChevronRight, MapPin, Megaphone, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -13,6 +13,12 @@ interface AdminSection {
 
 // Cada sección del panel suma su entrada acá.
 const ADMIN_SECTIONS: AdminSection[] = [
+  {
+    title: 'Avisos',
+    description: 'Publicá, editá o dá de baja los desvíos, cortes, refuerzos y paros.',
+    path: PATHS.adminNotices,
+    icon: Megaphone,
+  },
   {
     title: 'Lugares',
     description: 'Cargá, editá o dá de baja los lugares de interés.',
