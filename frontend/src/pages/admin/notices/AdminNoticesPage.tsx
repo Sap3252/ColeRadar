@@ -1,6 +1,6 @@
-import { MAX_LIMIT, type Notice } from '@coleradar/shared'
+import { DEFAULT_LIMIT, type Notice } from '@coleradar/shared'
 import { Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { EmptyState } from '@/components/feedback/EmptyState'
@@ -8,9 +8,12 @@ import { LoadError } from '@/components/feedback/LoadError'
 import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
 import { BackLink } from '@/components/layout/BackLink'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { Pagination } from '@/components/layout/Pagination'
 import { ConfirmDeleteModal, type DeleteMode } from '@/components/modals/ConfirmDeleteModal'
 import { AdminNoticeItem } from '@/components/notices/AdminNoticeItem'
 import { Button } from '@/components/ui/button'
+import { usePageParam } from '@/hooks/usePageParam'
+import { cn } from '@/lib/utils'
 import { PATHS } from '@/routes/paths'
 import { getApiErrorMessage } from '@/services/apiErrors'
 import { useDeleteNoticeMutation, useListNoticesQuery } from '@/services/noticesApi'
@@ -32,10 +35,17 @@ function NewNoticeButton() {
 }
 
 export function AdminNoticesPage() {
-  // Hasta sumar la paginación se piden todos los que entran en una página de la API.
-  const { data, isLoading, isError, refetch } = useListNoticesQuery({ limit: MAX_LIMIT })
+  const [page, setPage] = usePageParam()
+  const { data, isLoading, isFetching, isError, refetch } = useListNoticesQuery({ page, limit: DEFAULT_LIMIT })
   const [deleteNotice, { isLoading: isDeleting }] = useDeleteNoticeMutation()
   const [noticeToDelete, setNoticeToDelete] = useState<Notice | null>(null)
+
+  // Si se dio de baja el único aviso de la última página (o se entró por URL a una página que no
+  // existe), se pasa a la última página con avisos en lugar de mostrar una lista vacía.
+  const lastPage = data?.totalPages ?? 0
+  useEffect(() => {
+    if (lastPage > 0 && page > lastPage) setPage(lastPage)
+  }, [page, lastPage, setPage])
 
   const handleConfirmDelete = async (mode: DeleteMode) => {
     if (!noticeToDelete) return
@@ -51,7 +61,7 @@ export function AdminNoticesPage() {
   const renderContent = () => {
     if (isLoading) return <LoadingIndicator message="Cargando avisos…" />
     if (isError || !data) return <LoadError message="No pudimos cargar los avisos." onRetry={refetch} />
-    if (data.data.length === 0) {
+    if (data.total === 0) {
       return (
         <EmptyState
           title="Todavía no hay avisos"
@@ -60,12 +70,18 @@ export function AdminNoticesPage() {
         />
       )
     }
+    // Página vacía con avisos en otras: el efecto de arriba ya está pasando a la última página.
+    if (data.data.length === 0) return <LoadingIndicator message="Cargando avisos…" />
     return (
-      <ul className="divide-y rounded-xl border">
-        {data.data.map((notice) => (
-          <AdminNoticeItem key={notice.id} notice={notice} onDelete={setNoticeToDelete} />
-        ))}
-      </ul>
+      <>
+        {/* Mientras llega la página nueva se atenúa la actual, para que se note el cambio. */}
+        <ul className={cn('divide-y rounded-xl border transition-opacity', isFetching && 'opacity-60')}>
+          {data.data.map((notice) => (
+            <AdminNoticeItem key={notice.id} notice={notice} onDelete={setNoticeToDelete} />
+          ))}
+        </ul>
+        <Pagination page={page} totalPages={data.totalPages} onPageChange={setPage} />
+      </>
     )
   }
 
