@@ -5,6 +5,7 @@ export const PATHS = {
   home: '/',
   lines: '/lineas',
   places: '/lugares',
+  planner: '/como-llego',
   login: '/ingresar',
   register: '/registro',
   admin: '/admin',
@@ -16,5 +17,11 @@ export const PATHS = {
   adminEditNotice: '/admin/avisos/:id/editar',
 } as const
 
+/** Parámetro de la URL del planificador con el id del lugar de destino. */
+export const PLANNER_DESTINATION_PARAM = 'destino'
+
 export const getEditPlacePath = (id: string) => generatePath(PATHS.adminEditPlace, { id })
 export const getEditNoticePath = (id: string) => generatePath(PATHS.adminEditNotice, { id })
+
+export const getPlannerPath = (destinationPlaceId: string) =>
+  `${PATHS.planner}?${new URLSearchParams({ [PLANNER_DESTINATION_PARAM]: destinationPlaceId })}`
