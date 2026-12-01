@@ -1,8 +1,7 @@
-import { z } from 'zod'
-import { coordinatesSchema, type Coordinates } from './location.js'
+import type { Coordinates } from './location.js'
 import type { Line } from './transit.js'
 
-// Planificador "Cómo llego": se apoya en el de la Municipalidad a través de /api/transit.
+// Planificador "Cómo llego": se apoya en el de la Municipalidad (ver municipalPlanner.ts).
 
 /** bus = colectivo, walk = caminando, bike = en bicicleta. */
 export const TRIP_MODES = ['bus', 'walk', 'bike'] as const
@@ -12,31 +11,12 @@ export const DEFAULT_TRIP_MODE: TripMode = 'bus'
 /** Con menos letras la búsqueda de direcciones devuelve demasiado. */
 export const MIN_GEOCODE_LENGTH = 3
 
-/** Un punto viaja en la URL como "lat,lng", por ejemplo ?from=-32.9555,-60.648 */
-const splitCoordinates = (value: unknown) => {
-  if (typeof value !== 'string') return value
-  const [lat, lng] = value.split(',')
-  return { lat, lng }
+/** Un viaje a planificar: de dónde, a dónde y cómo. */
+export interface TripQuery {
+  from: Coordinates
+  to: Coordinates
+  mode: TripMode
 }
-
-const coordinatesParam = (missingMessage: string) =>
-  z.preprocess(splitCoordinates, z.object(coordinatesSchema.shape, { error: missingMessage }))
-
-export const tripQuerySchema = z.object({
-  from: coordinatesParam('Elegí desde dónde salís'),
-  to: coordinatesParam('Elegí a dónde vas'),
-  mode: z.enum(TRIP_MODES, { error: 'El modo debe ser bus, walk o bike' }).default(DEFAULT_TRIP_MODE),
-})
-
-export const geocodeQuerySchema = z.object({
-  q: z
-    .string({ error: 'Escribí una dirección' })
-    .trim()
-    .min(MIN_GEOCODE_LENGTH, `Escribí al menos ${MIN_GEOCODE_LENGTH} letras`),
-})
-
-export type TripQuery = z.infer<typeof tripQuerySchema>
-export type GeocodeQuery = z.infer<typeof geocodeQuerySchema>
 
 /** Dirección, esquina o lugar conocido de Rosario con sus coordenadas. */
 export interface GeocodedLocation {

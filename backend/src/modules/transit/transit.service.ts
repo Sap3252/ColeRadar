@@ -53,7 +53,7 @@ const allStopsCache = createCache<Stop[]>({
   persistentStore: createMongoStore('stops'),
 });
 
-export const toLine = ({ id, nombreEmpresa, nombre, color }: RawLine): Line => ({
+const toLine = ({ id, nombreEmpresa, nombre, color }: RawLine): Line => ({
   id,
   company: nombreEmpresa,
   name: nombre,
