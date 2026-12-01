@@ -8,6 +8,7 @@ import { NewNoticePage } from '@/pages/admin/notices/NewNoticePage'
 import { AdminPlacesPage } from '@/pages/admin/places/AdminPlacesPage'
 import { EditPlacePage } from '@/pages/admin/places/EditPlacePage'
 import { NewPlacePage } from '@/pages/admin/places/NewPlacePage'
+import { AdminUsersPage } from '@/pages/admin/users/AdminUsersPage'
 import { HomePage } from '@/pages/HomePage'
 import { LinePage } from '@/pages/LinePage'
 import { LinesPage } from '@/pages/LinesPage'
@@ -50,6 +51,7 @@ export const router = createBrowserRouter([
           { path: PATHS.adminNotices, element: <AdminNoticesPage /> },
           { path: PATHS.adminNewNotice, element: <NewNoticePage /> },
           { path: PATHS.adminEditNotice, element: <EditNoticePage /> },
+          { path: PATHS.adminUsers, element: <AdminUsersPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },
