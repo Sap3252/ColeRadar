@@ -1,0 +1,101 @@
+import type { Arrival } from '@coleradar/shared'
+import { RotateCw } from 'lucide-react'
+import { LoadError } from '@/components/feedback/LoadError'
+import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { getApiErrorMessage } from '@/services/apiErrors'
+import { useGetStopArrivalsQuery, useListLinesQuery } from '@/services/transitApi'
+import { LineBadge } from './LineBadge'
+
+/** RNF-11: los arribos se vuelven a pedir cada 30 segundos mientras la pantalla está a la vista. */
+const ARRIVALS_REFRESH_MS = 30_000
+const SECONDS_PER_MINUTE = 60
+const MINUTES_PER_HOUR = 60
+
+const timeFormatter = new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+const updatedAtFormatter = new Intl.DateTimeFormat('es-AR', { timeStyle: 'medium', hourCycle: 'h23' })
+
+/** "Llegando", "En 13 min" o "En 7 h 49 min". */
+function describeWait(minutes: number): string {
+  if (minutes === 0) return 'Llegando'
+  if (minutes < MINUTES_PER_HOUR) return `En ${minutes} min`
+  const hours = Math.floor(minutes / MINUTES_PER_HOUR)
+  const rest = minutes % MINUTES_PER_HOUR
+  return rest === 0 ? `En ${hours} h` : `En ${hours} h ${rest} min`
+}
+
+/** "3 min atrasado" o "2 min adelantado"; nada si va en horario o el dato es programado. */
+function describeDelay({ source, delaySeconds }: Arrival): string | null {
+  if (source !== 'realtime' || !delaySeconds) return null
+  const minutes = Math.round(Math.abs(delaySeconds) / SECONDS_PER_MINUTE)
+  if (minutes === 0) return null
+  return `${minutes} min ${delaySeconds > 0 ? 'atrasado' : 'adelantado'}`
+}
+
+function ArrivalItem({ arrival, lineColor }: { arrival: Arrival; lineColor?: string }) {
+  const delay = describeDelay(arrival)
+  const isRealtime = arrival.source === 'realtime'
+
+  return (
+    <li className="flex items-center gap-3 p-4">
+      <LineBadge name={arrival.line} color={lineColor} />
+      <div className="min-w-0 flex-1 space-y-1">
+        <p className="font-medium">
+          {describeWait(arrival.minutes)}
+          <span className="font-normal text-muted-foreground"> · {timeFormatter.format(new Date(arrival.arrivalTime))}</span>
+        </p>
+        <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          <Badge variant={isRealtime ? 'default' : 'outline'}>{isRealtime ? 'En tiempo real' : 'Programado'}</Badge>
+          {delay && <span>{delay}</span>}
+        </p>
+      </div>
+    </li>
+  )
+}
+
+/** Próximos colectivos que pasan por la parada, pedidos directo a la Municipalidad. */
+export function StopArrivals({ stopId }: { stopId: string }) {
+  const { data, error, isLoading, isFetching, fulfilledTimeStamp, refetch } = useGetStopArrivalsQuery(stopId, {
+    pollingInterval: ARRIVALS_REFRESH_MS,
+    skipPollingIfUnfocused: true,
+  })
+  // Los colores de cada línea salen del listado de líneas (queda en caché, no se vuelve a pedir).
+  const { data: lines } = useListLinesQuery()
+  const colorByLine = new Map(lines?.map(({ name, color }) => [name, color]))
+
+  const renderContent = () => {
+    if (isLoading) return <LoadingIndicator message="Consultando los próximos colectivos…" />
+    if (error || !data) return <LoadError message={getApiErrorMessage(error)} onRetry={refetch} />
+    if (data.length === 0) {
+      return <p className="text-sm text-muted-foreground">No hay colectivos en camino a esta parada por ahora.</p>
+    }
+    return (
+      <ul className="divide-y rounded-xl border">
+        {data.map((arrival, index) => (
+          // Una línea puede tener varios arribos: el índice desempata los del mismo minuto.
+          <ArrivalItem key={`${arrival.line}-${arrival.minutes}-${index}`} arrival={arrival} lineColor={colorByLine.get(arrival.line)} />
+        ))}
+      </ul>
+    )
+  }
+
+  return (
+    <section aria-labelledby="arrivals-title" className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="arrivals-title" className="text-lg font-semibold">
+          Próximos colectivos
+        </h2>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          {fulfilledTimeStamp && <span>Actualizado a las {updatedAtFormatter.format(fulfilledTimeStamp)}</span>}
+          <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
+            <RotateCw className={isFetching ? 'animate-spin' : undefined} aria-hidden />
+            Actualizar
+          </Button>
+        </div>
+      </div>
+      {renderContent()}
+      <p className="text-xs text-muted-foreground">Se actualiza solo cada 30 segundos mientras mirás esta pantalla.</p>
+    </section>
+  )
+}

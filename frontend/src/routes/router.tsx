@@ -15,6 +15,8 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PlacesPage } from '@/pages/PlacesPage'
 import { PlannerPage } from '@/pages/PlannerPage'
 import { RegisterPage } from '@/pages/RegisterPage'
+import { StopPage } from '@/pages/StopPage'
+import { StopsPage } from '@/pages/StopsPage'
 import { GuestOnlyRoute } from './GuestOnlyRoute'
 import { PATHS } from './paths'
 import { ProtectedRoute } from './ProtectedRoute'
@@ -26,6 +28,8 @@ export const router = createBrowserRouter([
       { path: PATHS.home, element: <HomePage /> },
       { path: PATHS.lines, element: <LinesPage /> },
       { path: PATHS.places, element: <PlacesPage /> },
+      { path: PATHS.stops, element: <StopsPage /> },
+      { path: PATHS.stop, element: <StopPage /> },
       { path: PATHS.planner, element: <PlannerPage /> },
       {
         element: <GuestOnlyRoute />,
