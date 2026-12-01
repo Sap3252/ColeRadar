@@ -11,16 +11,11 @@ import { useCurrentLocation } from '@/hooks/useCurrentLocation'
 import { getStopPath } from '@/routes/paths'
 import { getApiErrorMessage } from '@/services/apiErrors'
 import { useGetNearbyStopsQuery, useListLinesQuery } from '@/services/transitApi'
+import { formatDistance } from './formatDistance'
 import { LineBadge } from './LineBadge'
 
 /** Hasta dónde se buscan paradas: unas 5 cuadras. */
 const NEARBY_RADIUS_METERS = 500
-const METERS_PER_KILOMETER = 1_000
-const kilometersFormatter = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 })
-
-/** "a 80 m" o "a 1,2 km". */
-const formatDistance = (meters: number) =>
-  meters < METERS_PER_KILOMETER ? `a ${meters} m` : `a ${kilometersFormatter.format(meters / METERS_PER_KILOMETER)} km`
 
 function NearbyStopItem({ stop, colorByLine }: { stop: NearbyStop; colorByLine: Map<string, string | undefined> }) {
   const corner = stop.description ? ` · ${stop.description.toLowerCase()}` : ''
@@ -34,7 +29,7 @@ function NearbyStopItem({ stop, colorByLine }: { stop: NearbyStop; colorByLine: 
         <div className="min-w-0 flex-1 space-y-1">
           <p className="font-medium">{stop.name}</p>
           <p className="text-sm text-muted-foreground">
-            {formatDistance(stop.distanceMeters)} · parada {stop.id}
+            a {formatDistance(stop.distanceMeters)} · parada {stop.id}
             {corner}
           </p>
           <div className="flex flex-wrap gap-1.5 pt-1">

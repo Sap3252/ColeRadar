@@ -204,11 +204,67 @@
   fill: white;
   fill-opacity: 1;
   stroke: oklch(0.546 0.245 262.881);
-  stroke-width: 2;
+  stroke-width: 1.5;
 }
 
 .line-stop--highlighted {
   fill: oklch(0.546 0.245 262.881);
   stroke: white;
   stroke-width: 3;
+}
+
+/* Posición estimada del próximo colectivo: etiqueta naranja (distinta de las paradas) con una onda
+   que se expande detrás, para indicar que la posición es aproximada. */
+.bus-estimate {
+  --bus-estimate-color: oklch(0.705 0.213 47.604);
+  position: relative;
+}
+
+.bus-estimate__label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 6px;
+  border: 2px solid white;
+  border-radius: 999px;
+  background: var(--bus-estimate-color);
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bus-estimate__pulse {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--bus-estimate-color);
+  transform: translate(-50%, -50%);
+  animation: bus-estimate-pulse 1.8s ease-out infinite;
+}
+
+@keyframes bus-estimate-pulse {
+  from {
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 0.6;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1.8);
+    opacity: 0;
+  }
+}
+
+/* Si la persona pidió menos movimiento en su sistema, la onda queda quieta y tenue. */
+@media (prefers-reduced-motion: reduce) {
+  .bus-estimate__pulse {
+    animation: none;
+    opacity: 0.25;
+  }
 }
