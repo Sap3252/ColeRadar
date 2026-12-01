@@ -20,7 +20,7 @@ const toLatLng = ({ lat, lng }: Coordinates): LatLngTuple => [lat, lng]
 
 function StopMarker({ stop, action }: { stop: TripPoint; action: string }) {
   return (
-    <CircleMarker center={toLatLng(stop.location)} radius={STOP_RADIUS} pathOptions={{ className: 'trip-stop' }}>
+    <CircleMarker center={toLatLng(stop.location)} radius={STOP_RADIUS} className="trip-stop">
       <Tooltip>
         {action} en {stop.name}
         {stop.stopId && ` (parada ${stop.stopId})`}
@@ -40,11 +40,13 @@ export function TripMap({ origin, destination, trip }: TripMapProps) {
   return (
     <BaseMap label="Mapa del viaje">
       <FitToPoints points={points} />
+      {/* Leaflet aplica la clase solo al crear la línea: el modo va en la key para que, al elegir
+          otro viaje, un tramo que pasa de caminata a colectivo se vuelva a crear con su color. */}
       {trip?.legs.map((leg, index) => (
         <Polyline
-          key={index}
+          key={`${index}-${leg.mode}`}
           positions={leg.path.map(toLatLng)}
-          pathOptions={{ className: `trip-leg trip-leg--${leg.mode}` }}
+          className={`trip-leg trip-leg--${leg.mode}`}
         />
       ))}
       {busLegs.map((leg, index) => (
@@ -57,7 +59,7 @@ export function TripMap({ origin, destination, trip }: TripMapProps) {
         <CircleMarker
           center={toLatLng(origin.location)}
           radius={ENDPOINT_RADIUS}
-          pathOptions={{ className: 'trip-endpoint trip-endpoint--origin' }}
+          className="trip-endpoint trip-endpoint--origin"
         >
           <Tooltip>Salís de {origin.label}</Tooltip>
         </CircleMarker>
@@ -66,7 +68,7 @@ export function TripMap({ origin, destination, trip }: TripMapProps) {
         <CircleMarker
           center={toLatLng(destination.location)}
           radius={ENDPOINT_RADIUS}
-          pathOptions={{ className: 'trip-endpoint trip-endpoint--destination' }}
+          className="trip-endpoint trip-endpoint--destination"
         >
           <Tooltip>Llegás a {destination.label}</Tooltip>
         </CircleMarker>

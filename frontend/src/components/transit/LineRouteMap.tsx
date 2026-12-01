@@ -87,11 +87,11 @@ export function LineRouteMap({ leg, highlightedStopId, bus }: LineRouteMapProps)
     <BaseMap label="Mapa del recorrido">
       {/* Un solo encuadre: el tramo del colectivo si lo hay, y si no, todo el recorrido. */}
       {isFocusingBus ? <FitToPoints points={busFocus.points} padding={BUS_FIT_PADDING} /> : <FitToPoints points={path} />}
-      <Polyline positions={path} pathOptions={{ className: 'line-route' }} />
+      <Polyline positions={path} className="line-route" />
       {leg.stops
         .filter(({ id }) => id !== highlightedStopId)
         .map((stop) => (
-          <CircleMarker key={stop.id} center={toLatLng(stop.location)} radius={STOP_RADIUS} pathOptions={{ className: 'line-stop' }}>
+          <CircleMarker key={stop.id} center={toLatLng(stop.location)} radius={STOP_RADIUS} className="line-stop">
             <StopPopup stop={stop} />
           </CircleMarker>
         ))}
@@ -100,7 +100,7 @@ export function LineRouteMap({ leg, highlightedStopId, bus }: LineRouteMapProps)
         <CircleMarker
           center={toLatLng(highlightedStop.location)}
           radius={HIGHLIGHTED_STOP_RADIUS}
-          pathOptions={{ className: 'line-stop line-stop--highlighted' }}
+          className="line-stop line-stop--highlighted"
         >
           <Tooltip permanent direction="top" offset={[0, -HIGHLIGHTED_STOP_RADIUS]}>
             Tu parada
