@@ -126,7 +126,8 @@ export function LinePage() {
     // Solo en el sentido que pasa por la parada de origen tiene sentido ubicar al colectivo.
     const nextArrival = fromStopArrivals?.find((arrival) => arrival.line === route.line.name)
     const busEstimate = leg && highlightedStop && nextArrival ? estimateBusPosition(nextArrival, leg, highlightedStop) : null
-    const busLocation = busEstimate?.kind === 'approaching' ? busEstimate.location : null
+    const bus =
+      busEstimate?.kind === 'approaching' ? { lineName: route.line.name, location: busEstimate.location } : null
 
     return (
       <div className="grid gap-6 lg:grid-cols-2">
@@ -172,7 +173,7 @@ export function LinePage() {
             className="order-first h-72 sm:h-96 lg:sticky lg:top-6 lg:order-last lg:h-[calc(100dvh-8rem)]"
           >
             <Suspense fallback={<div className="size-full animate-pulse rounded-xl bg-muted" />}>
-              <LineRouteMap leg={leg} highlightedStopId={highlightedStopId} busLocation={busLocation} />
+              <LineRouteMap leg={leg} highlightedStopId={highlightedStopId} bus={bus} />
             </Suspense>
           </section>
         )}
