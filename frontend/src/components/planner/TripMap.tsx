@@ -1,9 +1,9 @@
 import type { Coordinates, TripOption, TripPoint } from '@coleradar/shared'
 import type { LatLngTuple } from 'leaflet'
-import { useEffect, useMemo } from 'react'
-import { CircleMarker, Polyline, Tooltip, useMap } from 'react-leaflet'
+import { useMemo } from 'react'
+import { CircleMarker, Polyline, Tooltip } from 'react-leaflet'
 import { BaseMap } from '@/components/map/BaseMap'
-import { MAP_FIT_PADDING, MAP_STREET_ZOOM } from '@/components/map/mapSettings'
+import { FitToPoints } from '@/components/map/FitToPoints'
 import type { TripEndpoint } from './tripEndpoint'
 
 const ENDPOINT_RADIUS = 9
@@ -17,19 +17,6 @@ interface TripMapProps {
 }
 
 const toLatLng = ({ lat, lng }: Coordinates): LatLngTuple => [lat, lng]
-
-/** Encuadra el mapa cada vez que cambian los puntos: el viaje elegido o, si no hay, origen y destino. */
-function FitToPoints({ points }: { points: LatLngTuple[] }) {
-  const map = useMap()
-
-  useEffect(() => {
-    if (points.length === 0) return
-    if (points.length === 1) map.setView(points[0], MAP_STREET_ZOOM)
-    else map.fitBounds(points, { padding: MAP_FIT_PADDING, maxZoom: MAP_STREET_ZOOM })
-  }, [map, points])
-
-  return null
-}
 
 function StopMarker({ stop, action }: { stop: TripPoint; action: string }) {
   return (
