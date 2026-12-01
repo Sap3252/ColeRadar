@@ -212,3 +212,11 @@
   stroke: white;
   stroke-width: 3;
 }
+
+/* Posición estimada del próximo colectivo: naranja, para distinguirla de las paradas. */
+.bus-estimate {
+  fill: oklch(0.705 0.213 47.604);
+  fill-opacity: 0.95;
+  stroke: white;
+  stroke-width: 3;
+}

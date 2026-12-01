@@ -9,6 +9,7 @@ import { getStopPath } from '@/routes/paths'
 
 const STOP_RADIUS = 5
 const HIGHLIGHTED_STOP_RADIUS = 9
+const BUS_RADIUS = 9
 
 const toLatLng = ({ lat, lng }: Coordinates): LatLngTuple => [lat, lng]
 
@@ -16,6 +17,8 @@ interface LineRouteMapProps {
   leg: LineRouteLeg
   /** La parada desde la que se llegó: se dibuja más grande y con su nombre. */
   highlightedStopId: string | null
+  /** Dónde estaría el próximo colectivo, estimado con los minutos que faltan (ver busEstimate). */
+  busLocation: Coordinates | null
 }
 
 function StopPopup({ stop }: { stop: RouteStop }) {
@@ -28,7 +31,7 @@ function StopPopup({ stop }: { stop: RouteStop }) {
 }
 
 /** Recorrido de un sentido de la línea con sus paradas; al tocar una se puede ir a sus arribos. */
-export function LineRouteMap({ leg, highlightedStopId }: LineRouteMapProps) {
+export function LineRouteMap({ leg, highlightedStopId, busLocation }: LineRouteMapProps) {
   const path = useMemo(() => leg.path.map(toLatLng), [leg])
   const highlightedStop = leg.stops.find(({ id }) => id === highlightedStopId)
 
@@ -54,6 +57,13 @@ export function LineRouteMap({ leg, highlightedStopId }: LineRouteMapProps) {
             Tu parada
           </Tooltip>
           <StopPopup stop={highlightedStop} />
+        </CircleMarker>
+      )}
+      {busLocation && (
+        <CircleMarker center={toLatLng(busLocation)} radius={BUS_RADIUS} pathOptions={{ className: 'bus-estimate' }}>
+          <Tooltip permanent direction="top" offset={[0, -BUS_RADIUS]}>
+            Colectivo (aprox.)
+          </Tooltip>
         </CircleMarker>
       )}
     </BaseMap>

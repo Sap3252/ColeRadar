@@ -1,6 +1,6 @@
 import type { LineRouteLeg, RouteDirection } from '@coleradar/shared'
 import { skipToken } from '@reduxjs/toolkit/query'
-import { ChevronRight } from 'lucide-react'
+import { BusFront, ChevronRight } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { EmptyState } from '@/components/feedback/EmptyState'
@@ -8,12 +8,17 @@ import { LoadError } from '@/components/feedback/LoadError'
 import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
 import { BackLink } from '@/components/layout/BackLink'
 import { CurrentNoticesBanner } from '@/components/notices/CurrentNoticesBanner'
+import { estimateBusPosition, type BusEstimate } from '@/components/transit/busEstimate'
+import { formatApproximateDistance } from '@/components/transit/formatDistance'
 import { LineBadge } from '@/components/transit/LineBadge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { getStopPath, LINE_STOP_PARAM, PATHS } from '@/routes/paths'
 import { getApiErrorMessage, getApiErrorStatus } from '@/services/apiErrors'
-import { useGetLineRouteQuery } from '@/services/transitApi'
+import { useGetLineRouteQuery, useGetStopArrivalsQuery } from '@/services/transitApi'
+
+/** Igual que en la pantalla de parada: la estimación se actualiza cada 30 segundos. */
+const ARRIVALS_REFRESH_MS = 30_000
 
 // El mapa (Leaflet) se carga recién cuando hace falta, para no hacer más pesada la primera carga de la app.
 const LineRouteMap = lazy(() =>
@@ -26,6 +31,27 @@ const DIRECTION_LABELS: Record<RouteDirection, string> = { outbound: 'Ida', inbo
 function describeLeg({ direction, stops }: LineRouteLeg): string {
   const lastStop = stops.at(-1)
   return lastStop ? `${DIRECTION_LABELS[direction]} hacia ${lastStop.name}` : DIRECTION_LABELS[direction]
+}
+
+/** Qué se sabe del próximo colectivo de esta línea que llega a la parada desde la que se vino. */
+function BusEstimateNotice({ estimate, lineName }: { estimate: BusEstimate; lineName: string }) {
+  const arrives = estimate.minutes === 0 ? 'está llegando' : `llega en ${estimate.minutes} min`
+  const message = {
+    approaching: (distance: number) =>
+      `El próximo ${lineName} ${arrives} y viene a ${formatApproximateDistance(distance)} de tu parada. En el mapa marcamos dónde estaría, aproximadamente.`,
+    atTerminal: () => `El próximo ${lineName} ${arrives}: todavía no salió de la cabecera.`,
+    scheduled: () =>
+      `El próximo ${lineName} ${arrives} según el horario programado: sin seguimiento no podemos estimar dónde está.`,
+  }
+
+  return (
+    <p className="flex gap-2 rounded-xl border bg-muted/30 p-3 text-sm" role="status">
+      <BusFront className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+      <span>
+        {estimate.kind === 'approaching' ? message.approaching(estimate.distanceMeters) : message[estimate.kind]()}
+      </span>
+    </p>
+  )
 }
 
 /** id del elemento de la lista para cada parada, así se la puede llevar a la vista. */
@@ -78,6 +104,11 @@ export function LinePage() {
   const { data: route, error, isLoading, refetch } = useGetLineRouteQuery(id ?? skipToken)
   // null = todavía no se eligió: se usa el sentido que pasa por la parada de origen, o la ida.
   const [chosenDirection, setChosenDirection] = useState<RouteDirection | null>(null)
+  // Los arribos de la parada de origen, para estimar dónde viene el próximo colectivo de esta línea.
+  const { data: fromStopArrivals } = useGetStopArrivalsQuery(fromStopId ?? skipToken, {
+    pollingInterval: ARRIVALS_REFRESH_MS,
+    skipPollingIfUnfocused: true,
+  })
 
   const renderContent = () => {
     if (isLoading) return <LoadingIndicator message="Cargando el recorrido…" />
@@ -90,7 +121,12 @@ export function LinePage() {
     const direction = chosenDirection ?? legWithFromStop?.direction ?? 'outbound'
     // Si la línea tiene un solo recorrido (por ejemplo, circular), se muestra ese.
     const leg = route.legs.find((candidate) => candidate.direction === direction) ?? route.legs[0]
-    const highlightedStopId = leg?.stops.some((stop) => stop.id === fromStopId) ? fromStopId : null
+    const highlightedStop = leg?.stops.find((stop) => stop.id === fromStopId)
+    const highlightedStopId = highlightedStop?.id ?? null
+    // Solo en el sentido que pasa por la parada de origen tiene sentido ubicar al colectivo.
+    const nextArrival = fromStopArrivals?.find((arrival) => arrival.line === route.line.name)
+    const busEstimate = leg && highlightedStop && nextArrival ? estimateBusPosition(nextArrival, leg, highlightedStop) : null
+    const busLocation = busEstimate?.kind === 'approaching' ? busEstimate.location : null
 
     return (
       <div className="grid gap-6 lg:grid-cols-2">
@@ -125,6 +161,7 @@ export function LinePage() {
               <p className="text-sm text-muted-foreground">
                 {describeLeg(leg)} · {leg.stops.length} paradas
               </p>
+              {busEstimate && <BusEstimateNotice estimate={busEstimate} lineName={route.line.name} />}
               <RouteStops leg={leg} highlightedStopId={highlightedStopId} />
             </section>
           )}
@@ -135,7 +172,7 @@ export function LinePage() {
             className="order-first h-72 sm:h-96 lg:sticky lg:top-6 lg:order-last lg:h-[calc(100dvh-8rem)]"
           >
             <Suspense fallback={<div className="size-full animate-pulse rounded-xl bg-muted" />}>
-              <LineRouteMap leg={leg} highlightedStopId={highlightedStopId} />
+              <LineRouteMap leg={leg} highlightedStopId={highlightedStopId} busLocation={busLocation} />
             </Suspense>
           </section>
         )}
