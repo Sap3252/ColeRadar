@@ -1,13 +1,12 @@
 import type { Coordinates, LineRouteLeg, RouteStop } from '@coleradar/shared'
 import { divIcon, type LatLngTuple } from 'leaflet'
 import { BusFront } from 'lucide-react'
-import { useEffect, useMemo, useRef } from 'react'
+import { useMemo, useState } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { CircleMarker, Marker, Polyline, Popup, Tooltip, useMap } from 'react-leaflet'
+import { CircleMarker, Marker, Polyline, Popup, Tooltip } from 'react-leaflet'
 import { Link } from 'react-router'
 import { BaseMap } from '@/components/map/BaseMap'
 import { FitToPoints } from '@/components/map/FitToPoints'
-import { MAP_STREET_ZOOM } from '@/components/map/mapSettings'
 import { getStopPath } from '@/routes/paths'
 
 // Chicas, para que se vea la línea del recorrido entre una parada y la siguiente.
@@ -51,21 +50,10 @@ interface LineRouteMapProps {
   bus: EstimatedBus | null
 }
 
-/**
- * Acerca el mapa al tramo entre el colectivo y la parada, que es lo que interesa. Lo hace una sola vez
- * (al aparecer el colectivo): cuando avanza no vuelve a encuadrar, para no pisar lo que movió el usuario.
- */
-function FitToBusAndStop({ bus, stop }: { bus: Coordinates; stop: Coordinates }) {
-  const map = useMap()
-  const hasFitted = useRef(false)
-
-  useEffect(() => {
-    if (hasFitted.current) return
-    hasFitted.current = true
-    map.fitBounds([toLatLng(bus), toLatLng(stop)], { padding: BUS_FIT_PADDING, maxZoom: MAP_STREET_ZOOM })
-  }, [map, bus, stop])
-
-  return null
+/** Tramo entre el colectivo y la parada, con la clave de qué colectivo y qué parada son. */
+interface BusFocus {
+  key: string
+  points: LatLngTuple[]
 }
 
 function StopPopup({ stop }: { stop: RouteStop }) {
@@ -85,18 +73,20 @@ export function LineRouteMap({ leg, highlightedStopId, bus }: LineRouteMapProps)
   // Se arma de nuevo solo si cambia la línea; cuando el colectivo avanza, se mueve el mismo ícono.
   const busIcon = useMemo(() => (busLineName ? createBusIcon(busLineName) : null), [busLineName])
 
+  // Con un colectivo estimado, el mapa se acerca al tramo entre el colectivo y la parada, que es lo que
+  // interesa. Se guarda la primera posición: cuando el colectivo avanza no se vuelve a encuadrar, para
+  // no pisar lo que movió el usuario. Si cambia la línea o la parada, se vuelve a acercar.
+  const busFocusKey = bus && highlightedStop ? `${bus.lineName}-${highlightedStop.id}` : null
+  const [busFocus, setBusFocus] = useState<BusFocus | null>(null)
+  if (bus && highlightedStop && busFocusKey && busFocus?.key !== busFocusKey) {
+    setBusFocus({ key: busFocusKey, points: [toLatLng(bus.location), toLatLng(highlightedStop.location)] })
+  }
+  const isFocusingBus = busFocusKey !== null && busFocus?.key === busFocusKey
+
   return (
     <BaseMap label="Mapa del recorrido">
-      <FitToPoints points={path} />
-      {/* Va después de FitToPoints: primero se encuadra el recorrido y después se acerca al colectivo.
-          key: si cambia la parada o la línea, se vuelve a acercar. */}
-      {bus && highlightedStop && (
-        <FitToBusAndStop
-          key={`${bus.lineName}-${highlightedStop.id}`}
-          bus={bus.location}
-          stop={highlightedStop.location}
-        />
-      )}
+      {/* Un solo encuadre: el tramo del colectivo si lo hay, y si no, todo el recorrido. */}
+      {isFocusingBus ? <FitToPoints points={busFocus.points} padding={BUS_FIT_PADDING} /> : <FitToPoints points={path} />}
       <Polyline positions={path} pathOptions={{ className: 'line-route' }} />
       {leg.stops
         .filter(({ id }) => id !== highlightedStopId)
