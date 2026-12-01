@@ -206,3 +206,9 @@
   stroke: oklch(0.546 0.245 262.881);
   stroke-width: 2;
 }
+
+.line-stop--highlighted {
+  fill: oklch(0.546 0.245 262.881);
+  stroke: white;
+  stroke-width: 3;
+}

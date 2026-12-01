@@ -1,8 +1,8 @@
 import type { LineRouteLeg, RouteDirection } from '@coleradar/shared'
 import { skipToken } from '@reduxjs/toolkit/query'
 import { ChevronRight } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { LoadError } from '@/components/feedback/LoadError'
 import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
@@ -10,7 +10,8 @@ import { BackLink } from '@/components/layout/BackLink'
 import { CurrentNoticesBanner } from '@/components/notices/CurrentNoticesBanner'
 import { LineBadge } from '@/components/transit/LineBadge'
 import { Button } from '@/components/ui/button'
-import { getStopPath, PATHS } from '@/routes/paths'
+import { cn } from '@/lib/utils'
+import { getStopPath, LINE_STOP_PARAM, PATHS } from '@/routes/paths'
 import { getApiErrorMessage, getApiErrorStatus } from '@/services/apiErrors'
 import { useGetLineRouteQuery } from '@/services/transitApi'
 
@@ -27,24 +28,43 @@ function describeLeg({ direction, stops }: LineRouteLeg): string {
   return lastStop ? `${DIRECTION_LABELS[direction]} hacia ${lastStop.name}` : DIRECTION_LABELS[direction]
 }
 
-function RouteStops({ leg }: { leg: LineRouteLeg }) {
+/** id del elemento de la lista para cada parada, así se la puede llevar a la vista. */
+const getRouteStopElementId = (stopId: string) => `parada-${stopId}`
+
+function RouteStops({ leg, highlightedStopId }: { leg: LineRouteLeg; highlightedStopId: string | null }) {
+  // La parada desde la que se llegó se lleva al centro de la lista.
+  useEffect(() => {
+    if (!highlightedStopId) return
+    document.getElementById(getRouteStopElementId(highlightedStopId))?.scrollIntoView({ block: 'center' })
+  }, [highlightedStopId, leg])
+
   return (
     <ol className="divide-y overflow-hidden rounded-xl border">
-      {leg.stops.map((stop, index) => (
-        <li key={stop.id}>
-          <Link
-            to={getStopPath(stop.id)}
-            className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
-          >
-            <span className="w-7 shrink-0 text-right text-sm text-muted-foreground tabular-nums">{index + 1}</span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium">{stop.name}</span>
-              <span className="block text-xs text-muted-foreground">Parada {stop.id}</span>
-            </span>
-            <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-          </Link>
-        </li>
-      ))}
+      {leg.stops.map((stop, index) => {
+        const isHighlighted = stop.id === highlightedStopId
+        return (
+          <li key={stop.id} id={getRouteStopElementId(stop.id)} className="scroll-mt-4">
+            <Link
+              to={getStopPath(stop.id)}
+              aria-current={isHighlighted ? 'location' : undefined}
+              className={cn(
+                'flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none',
+                isHighlighted && 'bg-primary/10 hover:bg-primary/15',
+              )}
+            >
+              <span className="w-7 shrink-0 text-right text-sm text-muted-foreground tabular-nums">{index + 1}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium">{stop.name}</span>
+                <span className="block text-xs text-muted-foreground">
+                  Parada {stop.id}
+                  {isHighlighted && ' · Tu parada'}
+                </span>
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+            </Link>
+          </li>
+        )
+      })}
     </ol>
   )
 }
@@ -52,8 +72,12 @@ function RouteStops({ leg }: { leg: LineRouteLeg }) {
 /** RF-02: recorrido de ida y de vuelta de una línea en el mapa, con sus paradas y sus avisos vigentes. */
 export function LinePage() {
   const { id } = useParams<'id'>()
+  const [searchParams] = useSearchParams()
+  // Si se llegó tocando un arribo, la parada desde la que se miraba (?parada=2434).
+  const fromStopId = searchParams.get(LINE_STOP_PARAM)
   const { data: route, error, isLoading, refetch } = useGetLineRouteQuery(id ?? skipToken)
-  const [direction, setDirection] = useState<RouteDirection>('outbound')
+  // null = todavía no se eligió: se usa el sentido que pasa por la parada de origen, o la ida.
+  const [chosenDirection, setChosenDirection] = useState<RouteDirection | null>(null)
 
   const renderContent = () => {
     if (isLoading) return <LoadingIndicator message="Cargando el recorrido…" />
@@ -62,8 +86,11 @@ export function LinePage() {
     }
     if (!route) return <LoadError message={getApiErrorMessage(error)} onRetry={refetch} />
 
+    const legWithFromStop = route.legs.find(({ stops }) => stops.some((stop) => stop.id === fromStopId))
+    const direction = chosenDirection ?? legWithFromStop?.direction ?? 'outbound'
     // Si la línea tiene un solo recorrido (por ejemplo, circular), se muestra ese.
     const leg = route.legs.find((candidate) => candidate.direction === direction) ?? route.legs[0]
+    const highlightedStopId = leg?.stops.some((stop) => stop.id === fromStopId) ? fromStopId : null
 
     return (
       <div className="grid gap-6 lg:grid-cols-2">
@@ -88,7 +115,7 @@ export function LinePage() {
                       variant={candidate.direction === leg.direction ? 'default' : 'outline'}
                       size="sm"
                       aria-pressed={candidate.direction === leg.direction}
-                      onClick={() => setDirection(candidate.direction)}
+                      onClick={() => setChosenDirection(candidate.direction)}
                     >
                       {DIRECTION_LABELS[candidate.direction]}
                     </Button>
@@ -98,7 +125,7 @@ export function LinePage() {
               <p className="text-sm text-muted-foreground">
                 {describeLeg(leg)} · {leg.stops.length} paradas
               </p>
-              <RouteStops leg={leg} />
+              <RouteStops leg={leg} highlightedStopId={highlightedStopId} />
             </section>
           )}
         </div>
@@ -108,7 +135,7 @@ export function LinePage() {
             className="order-first h-72 sm:h-96 lg:sticky lg:top-6 lg:order-last lg:h-[calc(100dvh-8rem)]"
           >
             <Suspense fallback={<div className="size-full animate-pulse rounded-xl bg-muted" />}>
-              <LineRouteMap leg={leg} />
+              <LineRouteMap leg={leg} highlightedStopId={highlightedStopId} />
             </Suspense>
           </section>
         )}
@@ -118,7 +145,12 @@ export function LinePage() {
 
   return (
     <>
-      <BackLink to={PATHS.lines}>Líneas</BackLink>
+      {/* Si se llegó desde los arribos de una parada, "atrás" vuelve a esa parada. */}
+      {fromStopId ? (
+        <BackLink to={getStopPath(fromStopId)}>Tu parada</BackLink>
+      ) : (
+        <BackLink to={PATHS.lines}>Líneas</BackLink>
+      )}
       {renderContent()}
     </>
   )

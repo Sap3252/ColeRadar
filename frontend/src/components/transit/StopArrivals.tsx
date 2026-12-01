@@ -1,9 +1,11 @@
-import type { Arrival } from '@coleradar/shared'
-import { RotateCw } from 'lucide-react'
+import type { Arrival, Line } from '@coleradar/shared'
+import { ChevronRight, RotateCw } from 'lucide-react'
+import { Link } from 'react-router'
 import { LoadError } from '@/components/feedback/LoadError'
 import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { getLinePath } from '@/routes/paths'
 import { getApiErrorMessage } from '@/services/apiErrors'
 import { useGetStopArrivalsQuery, useListLinesQuery } from '@/services/transitApi'
 import { LineBadge } from './LineBadge'
@@ -33,13 +35,22 @@ function describeDelay({ source, delaySeconds }: Arrival): string | null {
   return `${minutes} min ${delaySeconds > 0 ? 'atrasado' : 'adelantado'}`
 }
 
-function ArrivalItem({ arrival, lineColor }: { arrival: Arrival; lineColor?: string }) {
+interface ArrivalItemProps {
+  arrival: Arrival
+  /** La línea del listado (con su id y su color); si no figura, el arribo no lleva a ningún lado. */
+  line?: Line
+  stopId: string
+}
+
+const ARRIVAL_ROW_CLASSES = 'flex items-center gap-3 p-4'
+
+function ArrivalItem({ arrival, line, stopId }: ArrivalItemProps) {
   const delay = describeDelay(arrival)
   const isRealtime = arrival.source === 'realtime'
 
-  return (
-    <li className="flex items-center gap-3 p-4">
-      <LineBadge name={arrival.line} color={lineColor} />
+  const content = (
+    <>
+      <LineBadge name={arrival.line} color={line?.color} />
       <div className="min-w-0 flex-1 space-y-1">
         <p className="font-medium">
           {describeWait(arrival.minutes)}
@@ -50,6 +61,22 @@ function ArrivalItem({ arrival, lineColor }: { arrival: Arrival; lineColor?: str
           {delay && <span>{delay}</span>}
         </p>
       </div>
+    </>
+  )
+
+  if (!line) return <li className={ARRIVAL_ROW_CLASSES}>{content}</li>
+
+  // Al tocar el arribo se ve el recorrido de esa línea, en el sentido que pasa por esta parada.
+  return (
+    <li>
+      <Link
+        to={getLinePath(line.id, stopId)}
+        aria-label={`${arrival.line}, ${describeWait(arrival.minutes).toLowerCase()}. Ver su recorrido`}
+        className={`${ARRIVAL_ROW_CLASSES} transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none`}
+      >
+        {content}
+        <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      </Link>
     </li>
   )
 }
@@ -60,9 +87,9 @@ export function StopArrivals({ stopId }: { stopId: string }) {
     pollingInterval: ARRIVALS_REFRESH_MS,
     skipPollingIfUnfocused: true,
   })
-  // Los colores de cada línea salen del listado de líneas (queda en caché, no se vuelve a pedir).
+  // El color y el id de cada línea salen del listado de líneas (queda en caché, no se vuelve a pedir).
   const { data: lines } = useListLinesQuery()
-  const colorByLine = new Map(lines?.map(({ name, color }) => [name, color]))
+  const lineByName = new Map(lines?.map((line) => [line.name, line]))
 
   const renderContent = () => {
     if (isLoading) return <LoadingIndicator message="Consultando los próximos colectivos…" />
@@ -71,10 +98,15 @@ export function StopArrivals({ stopId }: { stopId: string }) {
       return <p className="text-sm text-muted-foreground">No hay colectivos en camino a esta parada por ahora.</p>
     }
     return (
-      <ul className="divide-y rounded-xl border">
+      <ul className="divide-y overflow-hidden rounded-xl border">
         {data.map((arrival, index) => (
           // Una línea puede tener varios arribos: el índice desempata los del mismo minuto.
-          <ArrivalItem key={`${arrival.line}-${arrival.minutes}-${index}`} arrival={arrival} lineColor={colorByLine.get(arrival.line)} />
+          <ArrivalItem
+            key={`${arrival.line}-${arrival.minutes}-${index}`}
+            arrival={arrival}
+            line={lineByName.get(arrival.line)}
+            stopId={stopId}
+          />
         ))}
       </ul>
     )
