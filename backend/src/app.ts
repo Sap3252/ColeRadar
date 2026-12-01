@@ -7,6 +7,7 @@ import { env } from './config/env.js';
 import { notFound } from './middlewares/notFound.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { noticesRouter } from './modules/notices/notice.routes.js';
+import { noticeSuggestionsRouter } from './modules/noticeSuggestions/noticeSuggestion.routes.js';
 import { placesRouter } from './modules/places/place.routes.js';
 import { transitRouter } from './modules/transit/transit.routes.js';
 
@@ -27,6 +28,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/notices', noticesRouter);
+app.use('/api/notice-suggestions', noticeSuggestionsRouter);
 app.use('/api/places', placesRouter);
 app.use('/api/transit', transitRouter);
 
