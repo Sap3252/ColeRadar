@@ -1,5 +1,6 @@
-import type { Coordinates, Line, LineRoute, RouteStop, Stop } from '@coleradar/shared';
+import type { Coordinates, Line, LineRoute, NearbyStop, RouteStop, Stop } from '@coleradar/shared';
 import { createCache } from '../../utils/cache.js';
+import { distanceInMeters } from '../../utils/geo.js';
 import { HttpError } from '../../utils/HttpError.js';
 import {
   fetchLineDetail,
@@ -19,11 +20,11 @@ import { createMongoStore } from './transitCacheStore.js';
 // Se consideran vigentes 30 días para no esperar en cada pedido a una API que no va a contestar.
 const STATIC_DATA_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const ALL_LINES_KEY = 'all';
-const ALL_STOP_IDS_KEY = 'ids';
+const ALL_STOPS_KEY = 'all';
 /** Líneas que se piden a la vez al sincronizar, para no saturar la API municipal. */
 const SYNC_LINES_AT_ONCE = 4;
-/** Paradas que se guardan a la vez en Mongo al sincronizar. */
-const SYNC_STOPS_AT_ONCE = 25;
+/** Cuántas paradas cercanas se devuelven como máximo. */
+const NEARBY_STOPS_LIMIT = 10;
 
 const LINE_NOT_FOUND = 'Línea no encontrada';
 const STOP_NOT_FOUND = 'Parada no encontrada';
@@ -43,13 +44,10 @@ const routesCache = createCache<LineRoute | null>({
   maxEntries: 100,
   persistentStore: createMongoStore('route'),
 });
-const stopsCache = createCache<Stop | null>({
-  ttlMs: STATIC_DATA_TTL_MS,
-  maxEntries: 10_000,
-  persistentStore: createMongoStore('stop'),
-});
-/** Ids de todas las paradas copiadas: permite responder "no existe" sin consultar la API. */
-const stopIdsCache = createCache<string[]>({
+// Solo se usa si nunca se sincronizó (por ejemplo, en una PC recién clonada): pide parada por parada.
+const stopsCache = createCache<Stop | null>({ ttlMs: STATIC_DATA_TTL_MS, maxEntries: 1_000 });
+/** Todas las paradas, con las líneas que pasan por cada una. Solo la arma npm run sync:transit. */
+const allStopsCache = createCache<Stop[]>({
   ttlMs: STATIC_DATA_TTL_MS,
   maxEntries: 1,
   persistentStore: createMongoStore('stops'),
@@ -96,13 +94,12 @@ async function loadStop(stopId: string): Promise<Stop | null> {
 }
 
 /**
- * Ids de las paradas copiadas por la sincronización, o null si nunca se sincronizó. Esta lista solo
- * la arma npm run sync:transit: si no está (o Mongo no responde), no se descarta ninguna parada y se
- * sigue el camino normal.
+ * Paradas copiadas por la sincronización, o null si nunca se sincronizó. Esta lista solo la arma
+ * npm run sync:transit: si no está (o Mongo no responde), se sigue con el camino de la API.
  */
-async function findSyncedStopIds(): Promise<string[] | null> {
+async function findSyncedStops(): Promise<Stop[] | null> {
   try {
-    return await stopIdsCache.get(ALL_STOP_IDS_KEY, () => Promise.reject(new Error('Sin sincronizar')));
+    return await allStopsCache.get(ALL_STOPS_KEY, () => Promise.reject(new Error('Sin sincronizar')));
   } catch {
     return null;
   }
@@ -126,13 +123,27 @@ export async function getLineRoute(lineId: string): Promise<LineRoute> {
 
 export async function getStop(stopId: string): Promise<Stop> {
   ensureNumericId(stopId, STOP_NOT_FOUND);
-  // Con la lista de paradas copiadas, una que no figura no existe: se responde enseguida.
-  const syncedStopIds = await findSyncedStopIds();
-  if (syncedStopIds && !syncedStopIds.includes(stopId)) throw new HttpError(404, STOP_NOT_FOUND);
 
-  const stop = await stopsCache.get(stopId, () => loadStop(stopId));
+  // Con la copia de la sincronización, la parada sale de ahí; si no figura, no existe.
+  const syncedStops = await findSyncedStops();
+  const stop = syncedStops
+    ? syncedStops.find(({ id }) => id === stopId)
+    : await stopsCache.get(stopId, () => loadStop(stopId));
   if (!stop) throw new HttpError(404, STOP_NOT_FOUND);
   return stop;
+}
+
+/** RF-04: paradas a menos de radiusMeters del punto, de la más cercana a la más lejana. */
+export async function findNearbyStops(location: Coordinates, radiusMeters: number): Promise<NearbyStop[]> {
+  // Sin la copia no hay forma de buscar: la API municipal solo acepta coordenadas en otro sistema.
+  const stops = await findSyncedStops();
+  if (!stops) throw new HttpError(503, 'Todavía no están cargadas las paradas. Probá de nuevo más tarde.');
+
+  return stops
+    .map((stop) => ({ ...stop, distanceMeters: Math.round(distanceInMeters(location, stop.location)) }))
+    .filter(({ distanceMeters }) => distanceMeters <= radiusMeters)
+    .sort((a, b) => a.distanceMeters - b.distanceMeters)
+    .slice(0, NEARBY_STOPS_LIMIT);
 }
 
 /** Corre tarea sobre cada elemento, de a tantos por vez. */
@@ -171,8 +182,6 @@ export async function syncStaticTransitData(report: (message: string) => void): 
   });
   report(`Recorridos: ${routes.length}`);
 
-  const stops = collectStops(routes);
-  await runInBatches(stops, SYNC_STOPS_AT_ONCE, (stop) => stopsCache.refresh(stop.id, async () => stop));
-  await stopIdsCache.refresh(ALL_STOP_IDS_KEY, async () => stops.map(({ id }) => id));
+  const stops = await allStopsCache.refresh(ALL_STOPS_KEY, async () => collectStops(routes));
   report(`Paradas: ${stops.length}`);
 }
