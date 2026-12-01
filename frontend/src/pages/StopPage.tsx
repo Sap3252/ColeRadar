@@ -8,16 +8,15 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { LineBadge } from '@/components/transit/LineBadge'
 import { StopArrivals } from '@/components/transit/StopArrivals'
 import { StopSearchForm } from '@/components/transit/StopSearchForm'
+import { useLineByName } from '@/hooks/useLineByName'
 import { getLinePath, PATHS } from '@/routes/paths'
 import { getApiErrorMessage, getApiErrorStatus } from '@/services/apiErrors'
-import { useGetStopQuery, useListLinesQuery } from '@/services/transitApi'
+import { useGetStopQuery } from '@/services/transitApi'
 
 export function StopPage() {
   const { id } = useParams<'id'>()
   const { data: stop, error, isLoading, refetch } = useGetStopQuery(id ?? skipToken)
-  const { data: lines } = useListLinesQuery()
-  // Las paradas guardan el nombre de cada línea; con el listado se sabe su color y su id.
-  const lineByName = new Map(lines?.map((line) => [line.name, line]))
+  const lineByName = useLineByName()
 
   const renderContent = () => {
     if (isLoading) return <LoadingIndicator message="Buscando la parada…" />
