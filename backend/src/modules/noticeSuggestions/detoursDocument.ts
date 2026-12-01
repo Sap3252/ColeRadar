@@ -1,12 +1,16 @@
 import mammoth from 'mammoth';
 import { createHash } from 'node:crypto';
 import { HttpError } from '../../utils/HttpError.js';
-import { fetchEmrPage, FORMAT_CHANGED_MESSAGE, REQUEST_TIMEOUT_MS } from './emrSite.js';
+import { EmrUnavailableError, fetchEmrPage, FORMAT_CHANGED_MESSAGE, REQUEST_TIMEOUT_MS } from './emrSite.js';
 
 // El Ente publica los desvíos vigentes en un documento de Word en Google Drive, enlazado como
 // "Desvíos de transporte urbano" en esta página. El enlace se busca cada vez: si suben otro archivo en
 // lugar de editar el mismo, cambia. Cada desvío empieza con una línea "Fecha: …".
 const INFO_PAGE_URL = 'https://emr.gov.ar/transporte-publico/informacion-general';
+// emr.gov.ar no les responde a los servidores en la nube, pero Google Drive sí. Si la página no responde,
+// se usa este enlace, el último conocido (1/12/2026). Si el Ente sube otro archivo, hay que actualizarlo
+// acá; npm run sync:detours, que corre desde una PC en Argentina, siempre toma el de la página.
+const LAST_KNOWN_FILE_ID = '17bmK3NTG9l8c7TqPmn5pf93H6XBULATW';
 const DRIVE_FILE_ID_PATTERN = /drive\.google\.com\/file\/d\/([\w-]+)/;
 const BLOCK_START_PATTERN = /^fecha\s*:/i;
 // Pie del documento, que no es parte de ningún desvío.
@@ -28,7 +32,7 @@ export interface DetoursDocument {
   blocks: DetourBlock[];
 }
 
-async function findDocumentFileId(): Promise<string> {
+async function findLinkedFileId(): Promise<string> {
   const $ = await fetchEmrPage(INFO_PAGE_URL);
   const fileId = $('a')
     .filter((_, link) => /desv/i.test($(link).text()))
@@ -40,6 +44,17 @@ async function findDocumentFileId(): Promise<string> {
     throw new HttpError(502, FORMAT_CHANGED_MESSAGE);
   }
   return fileId;
+}
+
+/** El archivo enlazado hoy en la página del Ente o, si la página no responde, el último conocido. */
+async function findDocumentFileId(): Promise<string> {
+  try {
+    return await findLinkedFileId();
+  } catch (error) {
+    if (!(error instanceof EmrUnavailableError)) throw error;
+    console.warn('Se usa el último enlace conocido del documento de desvíos.');
+    return LAST_KNOWN_FILE_ID;
+  }
 }
 
 async function downloadDocument(fileId: string): Promise<{ content: Buffer; updatedAt: Date }> {
