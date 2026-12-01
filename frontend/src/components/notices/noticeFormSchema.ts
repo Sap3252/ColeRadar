@@ -52,18 +52,16 @@ export const EMPTY_NOTICE_FORM: NoticeFormValues = {
   priority: '3',
 }
 
-/**
- * Borrador a partir de una nota del Ente: empieza el día que se publicó y sin fecha de fin, porque las
- * fechas del desvío o del refuerzo vienen escritas en el texto de la nota y las tiene que completar el admin.
- */
+/** Borrador que armó el LLM con un desvío del Ente: el admin lo revisa antes de publicarlo. */
 export function toNoticeFormValuesFromSuggestion(suggestion: NoticeSuggestion): NoticeFormValues {
   return {
-    ...EMPTY_NOTICE_FORM,
     title: suggestion.title,
     description: suggestion.description,
     type: suggestion.type,
     affectedLines: suggestion.affectedLines.join(', '),
-    startsAt: toDateTimeLocal(suggestion.publishedAt),
+    startsAt: toDateTimeLocal(suggestion.startsAt),
+    endsAt: suggestion.endsAt ? toDateTimeLocal(suggestion.endsAt) : '',
+    priority: String(suggestion.priority),
   }
 }
 

@@ -9,8 +9,9 @@ import { syncNoticeSuggestions } from '../modules/noticeSuggestions/noticeSugges
 async function syncDetours() {
   await connectDB();
   console.log('Buscando novedades en el sitio del Ente de la Movilidad…');
-  const { added } = await syncNoticeSuggestions();
+  const { added, failed } = await syncNoticeSuggestions();
   console.log(added === 0 ? 'No hay novedades.' : `Listo: ${added} sugerencias nuevas en el panel de avisos.`);
+  if (failed > 0) console.log(`${failed} desvíos no se pudieron leer; se reintentan en la próxima búsqueda.`);
 }
 
 syncDetours()

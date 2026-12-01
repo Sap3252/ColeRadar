@@ -21,7 +21,7 @@ import {
 export function NewNoticePage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  // Si se llegó desde "Crear aviso" en una nota del Ente, el formulario arranca con su borrador.
+  // Si se llegó desde "Crear aviso" en un desvío del Ente, el formulario arranca con su borrador.
   const suggestionId = searchParams.get(NOTICE_SUGGESTION_PARAM)
   const { data: suggestion, isLoading, error, refetch } = useGetNoticeSuggestionQuery(suggestionId ?? skipToken)
   const [createNotice] = useCreateNoticeMutation()
@@ -57,11 +57,11 @@ export function NewNoticePage() {
         description={
           suggestion && (
             <>
-              Borrador armado con{' '}
+              Borrador armado por IA con{' '}
               <a href={suggestion.sourceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-                la nota del Ente
+                la publicación del Ente
               </a>
-              . Revisá las líneas y completá las fechas.
+              . Revisá las líneas, las fechas y el texto antes de publicarlo.
             </>
           )
         }

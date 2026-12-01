@@ -2,12 +2,20 @@ import { z } from 'zod'
 import type { NoticeType } from './notices.js'
 
 /**
- * Estados de una sugerencia: pendiente de revisar, usada para publicar un aviso o descartada.
- * Las usadas y descartadas se guardan igual, para no volver a sugerir la misma nota.
+ * Estados de una sugerencia: pendiente de revisar, usada para publicar un aviso, descartada por el admin
+ * o vencida (el desvío ya terminó cuando se leyó). Todas se guardan, para no volver a leer el mismo desvío.
  */
-export const NOTICE_SUGGESTION_STATUSES = ['pending', 'used', 'dismissed'] as const
+export const NOTICE_SUGGESTION_STATUSES = ['pending', 'used', 'dismissed', 'expired'] as const
 
 export type NoticeSuggestionStatus = (typeof NOTICE_SUGGESTION_STATUSES)[number]
+
+/**
+ * De dónde sale la sugerencia: el documento de desvíos que publica el Ente de la Movilidad (uno por
+ * desvío) o una nota de su blog (refuerzos por eventos, cambios de recorrido).
+ */
+export const NOTICE_SUGGESTION_SOURCES = ['emr-desvios', 'emr-blog'] as const
+
+export type NoticeSuggestionSource = (typeof NOTICE_SUGGESTION_SOURCES)[number]
 
 /** Lo único que puede hacer el admin con una sugerencia: marcarla como usada o descartarla. */
 export const updateNoticeSuggestionSchema = z.object({
@@ -17,25 +25,29 @@ export const updateNoticeSuggestionSchema = z.object({
 export type UpdateNoticeSuggestionInput = z.infer<typeof updateNoticeSuggestionSchema>
 
 /**
- * Nota de desvíos o cortes publicada por el Ente de la Movilidad, con un borrador de aviso armado a
- * partir de ella. El admin la revisa antes de publicarla: las líneas y el tipo se detectan del texto.
+ * Borrador de aviso que armó el LLM a partir de un desvío publicado por el Ente de la Movilidad.
+ * El admin lo revisa antes de publicarlo.
  */
 export interface NoticeSuggestion {
   id: string
-  /** Dirección de la nota en emr.gov.ar. */
+  source: NoticeSuggestionSource
+  /** Dónde ver el texto original: el documento de desvíos o la nota del blog. */
   sourceUrl: string
   title: string
-  /** Bajada de la nota. */
-  summary: string
-  publishedAt: string
-  /** Borrador del aviso. */
   type: NoticeType
   description: string
+  /** Nombres de línea de la API municipal, ya validados contra los que tenemos. */
   affectedLines: string[]
+  startsAt: string
+  /** null cuando el Ente no dice hasta cuándo ("hasta finalización"). */
+  endsAt: string | null
+  priority: number
   status: NoticeSuggestionStatus
 }
 
 export interface SyncNoticeSuggestionsResult {
-  /** Notas nuevas guardadas como sugerencias. */
+  /** Desvíos nuevos que quedaron para revisar. */
   added: number
+  /** Desvíos que no se pudieron convertir en borrador (se reintentan en la próxima búsqueda). */
+  failed: number
 }

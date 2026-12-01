@@ -1,4 +1,4 @@
-import type { NoticeSuggestion } from '@coleradar/shared'
+import type { NoticeSuggestion, SyncNoticeSuggestionsResult } from '@coleradar/shared'
 import { RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import { EmptyState } from '@/components/feedback/EmptyState'
@@ -14,14 +14,19 @@ import {
 } from '@/services/noticeSuggestionsApi'
 import { NoticeSuggestionItem } from './NoticeSuggestionItem'
 
-function describeSyncResult(added: number): string {
+function describeAdded(added: number): string {
   if (added === 0) return 'No hay novedades del Ente'
-  return added === 1 ? 'Hay 1 nota nueva para revisar' : `Hay ${added} notas nuevas para revisar`
+  return added === 1 ? 'Hay 1 desvío nuevo para revisar' : `Hay ${added} desvíos nuevos para revisar`
+}
+
+function describeSyncResult({ added, failed }: SyncNoticeSuggestionsResult): string {
+  if (failed === 0) return describeAdded(added)
+  return `${describeAdded(added)}. ${failed} no se pudieron leer: se reintentan en la próxima búsqueda.`
 }
 
 /**
- * Desvíos, cortes y refuerzos que publicó el Ente de la Movilidad en su sitio, para convertirlos en avisos. Se buscan a
- * pedido del admin, que revisa cada borrador antes de publicarlo.
+ * Desvíos, cortes y refuerzos que publicó el Ente de la Movilidad, con el borrador de aviso que armó el
+ * LLM. Se buscan a pedido del admin, que revisa cada borrador antes de publicarlo.
  */
 export function NoticeSuggestionsPanel() {
   const { data: suggestions, isLoading, isFetching, isError, refetch } = useListNoticeSuggestionsQuery()
@@ -30,8 +35,8 @@ export function NoticeSuggestionsPanel() {
 
   const handleSync = async () => {
     try {
-      const { added } = await syncSuggestions().unwrap()
-      toast.success(describeSyncResult(added))
+      const result = await syncSuggestions().unwrap()
+      toast.success(describeSyncResult(result))
     } catch (error) {
       toast.error(getApiErrorMessage(error))
     }
@@ -55,7 +60,7 @@ export function NoticeSuggestionsPanel() {
       return (
         <EmptyState
           title="No hay novedades del Ente para revisar"
-          description="Buscá novedades para traer las notas del último mes sobre desvíos, cortes y refuerzos que todavía no viste."
+          description="Buscá novedades para traer los desvíos vigentes del Ente que todavía no viste."
         />
       )
     }
@@ -81,7 +86,7 @@ export function NoticeSuggestionsPanel() {
             Novedades del Ente de la Movilidad
           </h2>
           <p className="text-sm text-muted-foreground">
-            Notas de emr.gov.ar con un borrador de aviso. Revisá las líneas y las fechas antes de publicarlo.
+            Desvíos del documento y del blog del Ente, con un borrador armado por IA. Revisalo antes de publicarlo.
           </p>
         </div>
         <Button variant="outline" onClick={handleSync} disabled={isSyncing}>

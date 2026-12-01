@@ -12,7 +12,7 @@ interface UpdateSuggestionArgs {
 
 const LIST_TAG = { type: 'NoticeSuggestion', id: 'LIST' } as const
 
-/** Sugerencias de avisos armadas con las notas de desvíos del Ente de la Movilidad (solo admin). */
+/** Borradores de avisos armados por el LLM con los desvíos del Ente de la Movilidad (solo admin). */
 export const noticeSuggestionsApi = api.injectEndpoints({
   endpoints: (build) => ({
     listNoticeSuggestions: build.query<NoticeSuggestion[], void>({

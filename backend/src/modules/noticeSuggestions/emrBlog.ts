@@ -1,32 +1,21 @@
-import { load, type CheerioAPI } from 'cheerio';
-import { get } from 'node:https';
-import { rootCertificates } from 'node:tls';
+import type { CheerioAPI } from 'cheerio';
 import { z } from 'zod';
 import { HttpError } from '../../utils/HttpError.js';
-import { SECTIGO_DV_R36_CERTIFICATE } from './emrCertificate.js';
+import { ROSARIO_UTC_OFFSET_HOURS } from './noticeDates.js';
+import { cleanText, fetchEmrPage, FORMAT_CHANGED_MESSAGE } from './emrSite.js';
 
-// El Ente de la Movilidad publica los desvíos, cortes y refuerzos en su blog. No hay una API ni un RSS,
-// así que se lee el HTML: si cambian el diseño del sitio, hay que ajustar los selectores.
+// El blog del Ente publica los refuerzos por eventos y los cambios de recorrido, que no están en el
+// documento de desvíos (ver detoursDocument.ts).
 const BLOG_URL = 'https://emr.gov.ar/blog';
 // Cada página del listado trae unas 35 notas (varios meses): con 3 alcanza y sobra para el último mes.
 const MAX_LISTING_PAGES = 3;
-// No se usa la etiqueta "Desvíos" porque el Ente no la pone siempre: muchas notas de refuerzos o de
-// cambios de recorrido quedan afuera. Se miran todas y se quedan las que hablan de cambios en el servicio
-// y nombran el transporte (si no, entran notas como "una bicicleteada con un recorrido por el parque").
+// No se usa la etiqueta "Desvíos" porque el Ente no la pone siempre. Se miran todas las notas y se quedan
+// las que hablan de cambios en el servicio y nombran el transporte (si no, entran notas como "una
+// bicicleteada con un recorrido por el parque").
 const SERVICE_CHANGE_PATTERN = /desv[ií]o|corte|refuerz|recorrido|parada/i;
 const TRANSIT_PATTERN = /colectivo|transporte|l[ií]neas?\b/i;
-const REQUEST_TIMEOUT_MS = 10_000;
-// Rosario está en UTC-3 todo el año (no hay horario de verano).
-const ROSARIO_UTC_OFFSET_HOURS = 3;
 // El sitio muestra las fechas con el mes abreviado en inglés: "07 May 2026".
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-// emr.gov.ar no manda el certificado intermedio de su cadena: los navegadores lo completan solos, Node
-// no, y rechaza la conexión. Se suma ese intermedio a las raíces de confianza: la verificación sigue
-// activa, solo se le da la pieza que falta.
-const TRUSTED_CERTIFICATES = [...rootCertificates, SECTIGO_DV_R36_CERTIFICATE];
-
-const UNAVAILABLE_MESSAGE = 'El sitio del Ente de la Movilidad no responde. Probá de nuevo en unos minutos.';
-const FORMAT_CHANGED_MESSAGE = 'No pudimos leer el sitio del Ente de la Movilidad: puede que haya cambiado su formato.';
 
 const emrPostSchema = z.object({
   sourceUrl: z.url(),
@@ -37,11 +26,6 @@ const emrPostSchema = z.object({
 
 export type EmrPost = z.infer<typeof emrPostSchema>;
 
-/** Une los espacios repetidos (incluidos los &nbsp;) y los saltos de línea que deja el HTML. */
-function cleanText(text: string): string {
-  return text.replace(/\s+/g, ' ').trim();
-}
-
 /** "07 May 2026" → 7 de mayo de 2026 a las 0 h de Rosario. null si no tiene ese formato. */
 function parseEmrDate(text: string): Date | null {
   const match = /(\d{1,2})\s+([a-z]{3})[a-z]*\s+(\d{4})/i.exec(text);
@@ -50,35 +34,6 @@ function parseEmrDate(text: string): Date | null {
   const month = MONTHS.indexOf(monthName.toLowerCase());
   if (month === -1) return null;
   return new Date(Date.UTC(Number(year), month, Number(day), ROSARIO_UTC_OFFSET_HOURS));
-}
-
-/** Se usa https.get y no fetch porque fetch no permite sumar certificados de confianza. */
-function getHtml(url: string): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const request = get(url, { ca: TRUSTED_CERTIFICATES, timeout: REQUEST_TIMEOUT_MS }, (response) => {
-      if (response.statusCode !== 200) {
-        response.resume();
-        reject(new Error(`emr.gov.ar respondió ${response.statusCode} en ${url}`));
-        return;
-      }
-      let body = '';
-      response.setEncoding('utf8');
-      response.on('data', (chunk: string) => (body += chunk));
-      response.on('end', () => resolve(body));
-      response.on('error', reject);
-    });
-    request.on('timeout', () => request.destroy(new Error(`emr.gov.ar no respondió a tiempo en ${url}`)));
-    request.on('error', reject);
-  });
-}
-
-async function fetchPage(url: string): Promise<CheerioAPI> {
-  try {
-    return load(await getHtml(url));
-  } catch (error) {
-    console.error('Falló el sitio del Ente de la Movilidad:', error);
-    throw new HttpError(503, UNAVAILABLE_MESSAGE);
-  }
 }
 
 function parseListingPage($: CheerioAPI): EmrPost[] {
@@ -119,7 +74,7 @@ function isServiceChange(post: EmrPost): boolean {
 export async function fetchServicePosts(since: Date): Promise<EmrPost[]> {
   const recentPosts: EmrPost[] = [];
   for (let page = 1; page <= MAX_LISTING_PAGES; page++) {
-    const posts = parseListingPage(await fetchPage(getListingPageUrl(page)));
+    const posts = parseListingPage(await fetchEmrPage(getListingPageUrl(page)));
     recentPosts.push(...posts.filter((post) => post.publishedAt >= since));
     const reachedOlderPosts = posts.length === 0 || posts.some((post) => post.publishedAt < since);
     if (reachedOlderPosts) break;
@@ -127,14 +82,15 @@ export async function fetchServicePosts(since: Date): Promise<EmrPost[]> {
   return recentPosts.filter(isServiceChange);
 }
 
-/** Los párrafos y los ítems de lista del cuerpo de una nota, ya sin HTML. */
-export async function fetchPostParagraphs(url: string): Promise<string[]> {
-  const $ = await fetchPage(url);
+/** Título, bajada y cuerpo de una nota, como texto para el LLM. */
+export async function fetchPostText(post: EmrPost): Promise<string> {
+  const $ = await fetchEmrPage(post.sourceUrl);
   // La nota tiene dos bloques .blog-details-text: la bajada y, después, el cuerpo.
-  return $('.blog-details-text')
+  const paragraphs = $('.blog-details-text')
     .last()
     .find('p, li')
     .map((_, element) => cleanText($(element).text()))
     .get()
     .filter((paragraph) => paragraph !== '');
+  return [post.title, post.summary, ...paragraphs].join('\n');
 }
