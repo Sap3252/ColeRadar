@@ -5,13 +5,12 @@ import { LoadError } from '@/components/feedback/LoadError'
 import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { useLineByName } from '@/hooks/useLineByName'
+import { useLiveStopArrivals } from '@/hooks/useLiveStopArrivals'
 import { getLinePath } from '@/routes/paths'
 import { getApiErrorMessage } from '@/services/apiErrors'
-import { useGetStopArrivalsQuery, useListLinesQuery } from '@/services/transitApi'
 import { LineBadge } from './LineBadge'
 
-/** RNF-11: los arribos se vuelven a pedir cada 30 segundos mientras la pantalla está a la vista. */
-const ARRIVALS_REFRESH_MS = 30_000
 const SECONDS_PER_MINUTE = 60
 const MINUTES_PER_HOUR = 60
 
@@ -83,13 +82,8 @@ function ArrivalItem({ arrival, line, stopId }: ArrivalItemProps) {
 
 /** Próximos colectivos que pasan por la parada, pedidos directo a la Municipalidad. */
 export function StopArrivals({ stopId }: { stopId: string }) {
-  const { data, error, isLoading, isFetching, fulfilledTimeStamp, refetch } = useGetStopArrivalsQuery(stopId, {
-    pollingInterval: ARRIVALS_REFRESH_MS,
-    skipPollingIfUnfocused: true,
-  })
-  // El color y el id de cada línea salen del listado de líneas (queda en caché, no se vuelve a pedir).
-  const { data: lines } = useListLinesQuery()
-  const lineByName = new Map(lines?.map((line) => [line.name, line]))
+  const { data, error, isLoading, isFetching, fulfilledTimeStamp, refetch } = useLiveStopArrivals(stopId)
+  const lineByName = useLineByName()
 
   const renderContent = () => {
     if (isLoading) return <LoadingIndicator message="Consultando los próximos colectivos…" />

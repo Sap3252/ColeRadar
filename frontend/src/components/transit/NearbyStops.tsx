@@ -1,4 +1,4 @@
-import type { Coordinates, NearbyStop } from '@coleradar/shared'
+import type { Coordinates, Line, NearbyStop } from '@coleradar/shared'
 import { skipToken } from '@reduxjs/toolkit/query'
 import { ChevronRight, LocateFixed, LoaderCircle } from 'lucide-react'
 import { useState } from 'react'
@@ -8,16 +8,17 @@ import { LoadError } from '@/components/feedback/LoadError'
 import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
 import { Button } from '@/components/ui/button'
 import { useCurrentLocation } from '@/hooks/useCurrentLocation'
+import { useLineByName } from '@/hooks/useLineByName'
 import { getStopPath } from '@/routes/paths'
 import { getApiErrorMessage } from '@/services/apiErrors'
-import { useGetNearbyStopsQuery, useListLinesQuery } from '@/services/transitApi'
+import { useGetNearbyStopsQuery } from '@/services/transitApi'
 import { formatDistance } from './formatDistance'
 import { LineBadge } from './LineBadge'
 
 /** Hasta dónde se buscan paradas: unas 5 cuadras. */
 const NEARBY_RADIUS_METERS = 500
 
-function NearbyStopItem({ stop, colorByLine }: { stop: NearbyStop; colorByLine: Map<string, string | undefined> }) {
+function NearbyStopItem({ stop, lineByName }: { stop: NearbyStop; lineByName: Map<string, Line> }) {
   const corner = stop.description ? ` · ${stop.description.toLowerCase()}` : ''
 
   return (
@@ -34,7 +35,7 @@ function NearbyStopItem({ stop, colorByLine }: { stop: NearbyStop; colorByLine: 
           </p>
           <div className="flex flex-wrap gap-1.5 pt-1">
             {stop.lines.map((line) => (
-              <LineBadge key={line} name={line} color={colorByLine.get(line)} />
+              <LineBadge key={line} name={line} color={lineByName.get(line)?.color} />
             ))}
           </div>
         </div>
@@ -51,8 +52,7 @@ export function NearbyStops() {
   const { data: stops, error, isFetching, refetch } = useGetNearbyStopsQuery(
     location ? { location, radiusMeters: NEARBY_RADIUS_METERS } : skipToken,
   )
-  const { data: lines } = useListLinesQuery()
-  const colorByLine = new Map(lines?.map(({ name, color }) => [name, color]))
+  const lineByName = useLineByName()
 
   const renderResults = () => {
     if (!location) return null
@@ -68,7 +68,7 @@ export function NearbyStops() {
     return (
       <ul className="divide-y overflow-hidden rounded-xl border">
         {stops.map((stop) => (
-          <NearbyStopItem key={stop.id} stop={stop} colorByLine={colorByLine} />
+          <NearbyStopItem key={stop.id} stop={stop} lineByName={lineByName} />
         ))}
       </ul>
     )
