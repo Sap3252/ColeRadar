@@ -26,6 +26,9 @@ export const PLANNER_DESTINATION_PARAM = 'destino'
 /** Parámetro de la ficha de línea con la parada desde la que se llegó: se resalta y se elige su sentido. */
 export const LINE_STOP_PARAM = 'parada'
 
+/** Parámetro del alta de aviso con la sugerencia del Ente desde la que se arma el borrador. */
+export const NOTICE_SUGGESTION_PARAM = 'sugerencia'
+
 export const getLinePath = (id: string, fromStopId?: string) => {
   const path = generatePath(PATHS.line, { id })
   return fromStopId ? `${path}?${new URLSearchParams({ [LINE_STOP_PARAM]: fromStopId })}` : path
@@ -33,6 +36,8 @@ export const getLinePath = (id: string, fromStopId?: string) => {
 export const getStopPath = (id: string) => generatePath(PATHS.stop, { id })
 export const getEditPlacePath = (id: string) => generatePath(PATHS.adminEditPlace, { id })
 export const getEditNoticePath = (id: string) => generatePath(PATHS.adminEditNotice, { id })
+export const getNewNoticeFromSuggestionPath = (suggestionId: string) =>
+  `${PATHS.adminNewNotice}?${new URLSearchParams({ [NOTICE_SUGGESTION_PARAM]: suggestionId })}`
 
 export const getPlannerPath = (destinationPlaceId: string) =>
   `${PATHS.planner}?${new URLSearchParams({ [PLANNER_DESTINATION_PARAM]: destinationPlaceId })}`

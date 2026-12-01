@@ -11,6 +11,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { Pagination } from '@/components/layout/Pagination'
 import { ConfirmDeleteModal, type DeleteMode } from '@/components/modals/ConfirmDeleteModal'
 import { AdminNoticeItem } from '@/components/notices/AdminNoticeItem'
+import { NoticeSuggestionsPanel } from '@/components/notices/NoticeSuggestionsPanel'
 import { Button } from '@/components/ui/button'
 import { useKeepPageInRange } from '@/hooks/useKeepPageInRange'
 import { usePageParam } from '@/hooks/usePageParam'
@@ -89,6 +90,8 @@ export function AdminNoticesPage() {
         description="Desvíos, cortes, refuerzos y paros. Los más urgentes aparecen primero."
         actions={<NewNoticeButton />}
       />
+      <NoticeSuggestionsPanel />
+      <h2 className="mb-3 text-lg font-semibold">Avisos publicados</h2>
       {renderContent()}
       <ConfirmDeleteModal
         isOpen={noticeToDelete !== null}

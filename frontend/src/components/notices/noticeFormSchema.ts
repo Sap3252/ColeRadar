@@ -1,4 +1,4 @@
-import { createNoticeSchema, type Notice } from '@coleradar/shared'
+import { createNoticeSchema, type Notice, type NoticeSuggestion } from '@coleradar/shared'
 import { z } from 'zod'
 
 const MINUTE_MS = 60 * 1000
@@ -50,6 +50,21 @@ export const EMPTY_NOTICE_FORM: NoticeFormValues = {
   startsAt: '',
   endsAt: '',
   priority: '3',
+}
+
+/**
+ * Borrador a partir de una nota del Ente: empieza el día que se publicó y sin fecha de fin, porque las
+ * fechas del desvío vienen escritas en el texto de la nota y las tiene que completar el admin.
+ */
+export function toNoticeFormValuesFromSuggestion(suggestion: NoticeSuggestion): NoticeFormValues {
+  return {
+    ...EMPTY_NOTICE_FORM,
+    title: suggestion.title,
+    description: suggestion.description,
+    type: suggestion.type,
+    affectedLines: suggestion.affectedLines.join(', '),
+    startsAt: toDateTimeLocal(suggestion.publishedAt),
+  }
 }
 
 export function toNoticeFormValues(notice: Notice): NoticeFormValues {

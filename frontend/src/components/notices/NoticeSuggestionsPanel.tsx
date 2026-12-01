@@ -1,0 +1,95 @@
+import type { NoticeSuggestion } from '@coleradar/shared'
+import { RefreshCw } from 'lucide-react'
+import { toast } from 'sonner'
+import { EmptyState } from '@/components/feedback/EmptyState'
+import { LoadError } from '@/components/feedback/LoadError'
+import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+import { getApiErrorMessage } from '@/services/apiErrors'
+import {
+  useListNoticeSuggestionsQuery,
+  useSyncNoticeSuggestionsMutation,
+  useUpdateNoticeSuggestionMutation,
+} from '@/services/noticeSuggestionsApi'
+import { NoticeSuggestionItem } from './NoticeSuggestionItem'
+
+function describeSyncResult(added: number): string {
+  if (added === 0) return 'No hay desvíos nuevos del Ente'
+  return added === 1 ? 'Hay 1 desvío nuevo para revisar' : `Hay ${added} desvíos nuevos para revisar`
+}
+
+/**
+ * Desvíos que publicó el Ente de la Movilidad en su sitio, para convertirlos en avisos. Se buscan a
+ * pedido del admin, que revisa cada borrador antes de publicarlo.
+ */
+export function NoticeSuggestionsPanel() {
+  const { data: suggestions, isLoading, isFetching, isError, refetch } = useListNoticeSuggestionsQuery()
+  const [syncSuggestions, { isLoading: isSyncing }] = useSyncNoticeSuggestionsMutation()
+  const [updateSuggestion, { isLoading: isDismissing }] = useUpdateNoticeSuggestionMutation()
+
+  const handleSync = async () => {
+    try {
+      const { added } = await syncSuggestions().unwrap()
+      toast.success(describeSyncResult(added))
+    } catch (error) {
+      toast.error(getApiErrorMessage(error))
+    }
+  }
+
+  const handleDismiss = async (suggestion: NoticeSuggestion) => {
+    try {
+      await updateSuggestion({ id: suggestion.id, changes: { status: 'dismissed' } }).unwrap()
+      toast.success('Sugerencia descartada')
+    } catch (error) {
+      toast.error(getApiErrorMessage(error))
+    }
+  }
+
+  const renderContent = () => {
+    if (isLoading) return <LoadingIndicator message="Cargando desvíos del Ente…" />
+    if (isError || !suggestions) {
+      return <LoadError message="No pudimos cargar los desvíos del Ente." onRetry={refetch} />
+    }
+    if (suggestions.length === 0) {
+      return (
+        <EmptyState
+          title="No hay desvíos del Ente para revisar"
+          description="Buscá novedades para traer las notas de desvíos del último mes que todavía no viste."
+        />
+      )
+    }
+    return (
+      <ul className={cn('divide-y rounded-xl border transition-opacity', isFetching && 'opacity-60')}>
+        {suggestions.map((suggestion) => (
+          <NoticeSuggestionItem
+            key={suggestion.id}
+            suggestion={suggestion}
+            isDismissing={isDismissing}
+            onDismiss={handleDismiss}
+          />
+        ))}
+      </ul>
+    )
+  }
+
+  return (
+    <section aria-labelledby="notice-suggestions-title" className="mb-8 space-y-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h2 id="notice-suggestions-title" className="text-lg font-semibold">
+            Desvíos publicados por el Ente
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Notas de emr.gov.ar con un borrador de aviso. Revisá las líneas y las fechas antes de publicarlo.
+          </p>
+        </div>
+        <Button variant="outline" onClick={handleSync} disabled={isSyncing}>
+          <RefreshCw className={cn(isSyncing && 'animate-spin')} aria-hidden />
+          {isSyncing ? 'Buscando…' : 'Buscar novedades'}
+        </Button>
+      </div>
+      {renderContent()}
+    </section>
+  )
+}
