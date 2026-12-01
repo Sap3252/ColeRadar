@@ -9,6 +9,7 @@ import { HttpError } from '../../utils/HttpError.js';
 import { listLines } from '../transit/transit.service.js';
 import { fetchDetoursDocument } from './detoursDocument.js';
 import { fetchPostText, fetchServicePosts } from './emrBlog.js';
+import { EmrUnavailableError } from './emrSite.js';
 import { DAY_MS, findLatestMonthEnd } from './noticeDates.js';
 import { draftNotice, type NoticeDraft } from './noticeDraft.js';
 import { NoticeSuggestionModel, type NoticeSuggestionDocument } from './noticeSuggestion.model.js';
@@ -75,8 +76,21 @@ async function listDetourEntries(now: Date): Promise<SourceEntry[]> {
     }));
 }
 
-/** Las notas del blog del último mes sobre desvíos, cortes, refuerzos o cambios de recorrido. */
+/** Las notas del blog del Ente del último mes, o ninguna si emr.gov.ar no responde. */
 async function listBlogEntries(now: Date): Promise<SourceEntry[]> {
+  try {
+    return await listRecentBlogEntries(now);
+  } catch (error) {
+    // El blog es la fuente secundaria: sin él igual se traen los desvíos del documento. Desde Render
+    // pasa siempre (emr.gov.ar no responde); las notas se traen con npm run sync:detours desde una PC.
+    if (!(error instanceof EmrUnavailableError)) throw error;
+    console.warn('Se sigue sin las notas del blog del Ente.');
+    return [];
+  }
+}
+
+/** Las notas del blog del último mes sobre desvíos, cortes, refuerzos o cambios de recorrido. */
+async function listRecentBlogEntries(now: Date): Promise<SourceEntry[]> {
   const posts = await fetchServicePosts(new Date(now.getTime() - BLOG_MAX_POST_AGE_DAYS * DAY_MS));
   return posts.map((post) => ({
     source: 'emr-blog',

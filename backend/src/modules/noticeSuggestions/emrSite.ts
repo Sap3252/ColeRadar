@@ -13,6 +13,16 @@ export const REQUEST_TIMEOUT_MS = 10_000;
 const TRUSTED_CERTIFICATES = [...rootCertificates, SECTIGO_DV_R36_CERTIFICATE];
 
 const UNAVAILABLE_MESSAGE = 'El sitio del Ente de la Movilidad no responde. Probá de nuevo en unos minutos.';
+/**
+ * emr.gov.ar no respondió. Desde los servidores en la nube (Render) pasa siempre: el sitio les corta la
+ * conexión ("socket hang up"), igual que la API municipal. Quien lo use decide si puede seguir sin él.
+ */
+export class EmrUnavailableError extends HttpError {
+  constructor() {
+    super(503, UNAVAILABLE_MESSAGE);
+  }
+}
+
 export const FORMAT_CHANGED_MESSAGE =
   'No pudimos leer el sitio del Ente de la Movilidad: puede que haya cambiado su formato.';
 
@@ -46,6 +56,6 @@ export async function fetchEmrPage(url: string): Promise<CheerioAPI> {
     return load(await getHtml(url));
   } catch (error) {
     console.error('Falló el sitio del Ente de la Movilidad:', error);
-    throw new HttpError(503, UNAVAILABLE_MESSAGE);
+    throw new EmrUnavailableError();
   }
 }
