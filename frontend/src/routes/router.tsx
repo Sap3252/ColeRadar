@@ -9,6 +9,7 @@ import { AdminPlacesPage } from '@/pages/admin/places/AdminPlacesPage'
 import { EditPlacePage } from '@/pages/admin/places/EditPlacePage'
 import { NewPlacePage } from '@/pages/admin/places/NewPlacePage'
 import { HomePage } from '@/pages/HomePage'
+import { LinePage } from '@/pages/LinePage'
 import { LinesPage } from '@/pages/LinesPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -27,6 +28,7 @@ export const router = createBrowserRouter([
     children: [
       { path: PATHS.home, element: <HomePage /> },
       { path: PATHS.lines, element: <LinesPage /> },
+      { path: PATHS.line, element: <LinePage /> },
       { path: PATHS.places, element: <PlacesPage /> },
       { path: PATHS.stops, element: <StopsPage /> },
       { path: PATHS.stop, element: <StopPage /> },
