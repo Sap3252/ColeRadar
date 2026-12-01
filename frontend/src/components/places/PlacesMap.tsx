@@ -48,12 +48,17 @@ function PlaceMarker({ place, isSelected, onSelect }: PlaceMarkerProps) {
     markerRef.current?.openPopup()
   }, [isSelected, map, place.lat, place.lng])
 
+  const className = cn('place-marker', place.featured && 'place-marker--featured')
+
   return (
+    // Leaflet aplica la clase solo al crear el círculo: con la clase como key, se vuelve a crear si
+    // el lugar pasa a ser destacado o deja de serlo.
     <CircleMarker
+      key={className}
       ref={markerRef}
       center={[place.lat, place.lng]}
       radius={isSelected ? SELECTED_MARKER_RADIUS : MARKER_RADIUS}
-      pathOptions={{ className: cn('place-marker', place.featured && 'place-marker--featured') }}
+      className={className}
       eventHandlers={{ click: () => onSelect(place.id) }}
     >
       <Popup>
