@@ -15,6 +15,3 @@ export const getStop: RequestHandler<IdParams> = async (req, res) => {
   res.json(await transitService.getStop(req.params.id));
 };
 
-export const getStopArrivals: RequestHandler<IdParams> = async (req, res) => {
-  res.json(await transitService.getStopArrivals(req.params.id));
-};

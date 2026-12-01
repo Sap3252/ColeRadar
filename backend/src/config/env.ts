@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { MUNICIPAL_API_BASE_URL } from '@coleradar/shared';
 import { z } from 'zod';
 
 const envSchema = z.object({
@@ -8,14 +9,14 @@ const envSchema = z.object({
   FRONTEND_URL: z.url(),
   BETTER_AUTH_SECRET: z.string().min(32, 'BETTER_AUTH_SECRET debe tener al menos 32 caracteres'),
   BETTER_AUTH_URL: z.url(),
-  // Dirección de la API municipal. La API no le responde al servidor de Render, así que en producción
-  // se pasa por Vercel (https://cole-radar.vercel.app/municipal), que reenvía los pedidos.
+  // Dirección de la API municipal; si no se define, la oficial. La API no les responde a los servidores
+  // en la nube, así que en producción se usa la copia de npm run sync:transit (ver transit.service).
   // Vacía cuenta como no definida, y la barra final se quita para poder sumarle las rutas ("/lineas").
   MUNICIPAL_API_URL: z.preprocess(
     (value) => (value === '' ? undefined : value),
     z
       .url()
-      .default('https://ws.rosario.gob.ar/ubicaciones/public')
+      .default(MUNICIPAL_API_BASE_URL)
       .transform((url) => url.replace(/\/+$/, '')),
   ),
   // Solo las usa el seed (npm run seed); el servidor arranca sin ellas.

@@ -7,6 +7,7 @@ import { PATHS } from '@/routes/paths'
 const NAV_ITEMS = [
   { to: PATHS.home, label: 'Inicio' },
   { to: PATHS.lines, label: 'Líneas' },
+  { to: PATHS.stops, label: 'Paradas' },
   { to: PATHS.places, label: 'Lugares' },
 ]
 
