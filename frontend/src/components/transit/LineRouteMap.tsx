@@ -7,7 +7,8 @@ import { BaseMap } from '@/components/map/BaseMap'
 import { FitToPoints } from '@/components/map/FitToPoints'
 import { getStopPath } from '@/routes/paths'
 
-const STOP_RADIUS = 5
+// Chicas, para que se vea la línea del recorrido entre una parada y la siguiente.
+const STOP_RADIUS = 3
 const HIGHLIGHTED_STOP_RADIUS = 9
 const BUS_RADIUS = 9
 

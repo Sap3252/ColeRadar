@@ -204,7 +204,7 @@
   fill: white;
   fill-opacity: 1;
   stroke: oklch(0.546 0.245 262.881);
-  stroke-width: 2;
+  stroke-width: 1.5;
 }
 
 .line-stop--highlighted {
