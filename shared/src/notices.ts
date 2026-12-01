@@ -4,18 +4,20 @@ import { emptyToUndefined } from './emptyValues.js'
 export const NOTICE_TYPES = ['desvio', 'corte', 'refuerzo', 'paro', 'otro'] as const
 export const MIN_PRIORITY = 1
 export const MAX_PRIORITY = 5
+export const NOTICE_TITLE_MAX_LENGTH = 120
+export const NOTICE_DESCRIPTION_MAX_LENGTH = 2000
 
 const noticeFields = z.object({
   title: z
     .string()
     .trim()
     .min(5, 'El título debe tener al menos 5 caracteres')
-    .max(120, 'El título no puede superar los 120 caracteres'),
+    .max(NOTICE_TITLE_MAX_LENGTH, `El título no puede superar los ${NOTICE_TITLE_MAX_LENGTH} caracteres`),
   description: z
     .string()
     .trim()
     .min(1, 'La descripción es obligatoria')
-    .max(2000, 'La descripción no puede superar los 2000 caracteres'),
+    .max(NOTICE_DESCRIPTION_MAX_LENGTH, `La descripción no puede superar los ${NOTICE_DESCRIPTION_MAX_LENGTH} caracteres`),
   type: z.enum(NOTICE_TYPES, { error: 'Tipo de aviso inválido' }),
   /** Nombres de línea tal como los publica la API municipal, por ejemplo "101 NEGRO". */
   affectedLines: z
