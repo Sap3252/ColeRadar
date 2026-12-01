@@ -16,6 +16,7 @@
     "dev:backend": "npm run dev -w @coleradar/backend",
     "build:backend": "npm run build -w @coleradar/backend",
     "seed": "npm run seed:notices -w @coleradar/backend && npm run seed:places --if-present -w @coleradar/backend",
-    "sync:transit": "npm run sync:transit -w @coleradar/backend"
+    "sync:transit": "npm run sync:transit -w @coleradar/backend",
+    "sync:detours": "npm run sync:detours -w @coleradar/backend"
   }
 }

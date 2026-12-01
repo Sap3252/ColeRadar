@@ -1,4 +1,4 @@
-import { createNoticeSchema, type Notice } from '@coleradar/shared'
+import { createNoticeSchema, type Notice, type NoticeSuggestion } from '@coleradar/shared'
 import { z } from 'zod'
 
 const MINUTE_MS = 60 * 1000
@@ -50,6 +50,19 @@ export const EMPTY_NOTICE_FORM: NoticeFormValues = {
   startsAt: '',
   endsAt: '',
   priority: '3',
+}
+
+/** Borrador que armó el LLM con un desvío del Ente: el admin lo revisa antes de publicarlo. */
+export function toNoticeFormValuesFromSuggestion(suggestion: NoticeSuggestion): NoticeFormValues {
+  return {
+    title: suggestion.title,
+    description: suggestion.description,
+    type: suggestion.type,
+    affectedLines: suggestion.affectedLines.join(', '),
+    startsAt: toDateTimeLocal(suggestion.startsAt),
+    endsAt: suggestion.endsAt ? toDateTimeLocal(suggestion.endsAt) : '',
+    priority: String(suggestion.priority),
+  }
 }
 
 export function toNoticeFormValues(notice: Notice): NoticeFormValues {

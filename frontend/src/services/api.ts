@@ -8,6 +8,6 @@ export const api = createApi({
     baseUrl: `${env.apiUrl}/api`,
     credentials: 'include',
   }),
-  tagTypes: ['Notice', 'Place'],
+  tagTypes: ['Notice', 'NoticeSuggestion', 'Place'],
   endpoints: () => ({}),
 })

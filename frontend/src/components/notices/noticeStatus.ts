@@ -26,3 +26,8 @@ const dateTimeFormatter = new Intl.DateTimeFormat('es-AR', {
 
 /** "30/11/26, 15:00" en la hora local de quien mira la página. */
 export const formatNoticeDate = (isoDate: string) => dateTimeFormatter.format(new Date(isoDate))
+
+const dayFormatter = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'numeric' })
+
+/** "30/11", para rangos cortos como "del 6/11 al 13/11". */
+export const formatNoticeDay = (isoDate: string) => dayFormatter.format(new Date(isoDate))

@@ -19,6 +19,9 @@ const envSchema = z.object({
       .default(MUNICIPAL_API_BASE_URL)
       .transform((url) => url.replace(/\/+$/, '')),
   ),
+  // Clave de la API de Anthropic: con ella el LLM arma los borradores de avisos con los desvíos del Ente.
+  // El servidor arranca sin ella; solo falla "Buscar novedades".
+  ANTHROPIC_API_KEY: z.preprocess((value) => (value === '' ? undefined : value), z.string().optional()),
   // Solo las usa el seed (npm run seed); el servidor arranca sin ellas.
   SEED_ADMIN_PASSWORD: z.string().min(8, 'SEED_ADMIN_PASSWORD debe tener al menos 8 caracteres').optional(),
   SEED_USER_PASSWORD: z.string().min(8, 'SEED_USER_PASSWORD debe tener al menos 8 caracteres').optional(),
