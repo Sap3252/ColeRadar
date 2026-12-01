@@ -43,25 +43,10 @@ const rawStopDetailSchema = rawStopSchema.extend({
   lineas: z.array(rawLineSchema).default([]),
 });
 
-const rawArrivalsSchema = z.array(
-  z.object({
-    linea: rawLineSchema,
-    arribos: z.array(
-      z.object({
-        arriboEnMinutos: z.number(),
-        tipo: z.string(),
-        // Llega como texto ("-203"): segundos de adelanto o atraso respecto del horario.
-        desvioHorario: z.coerce.number().optional(),
-      }),
-    ),
-  }),
-);
-
 export type RawLine = z.infer<typeof rawLineSchema>;
 export type RawStop = z.infer<typeof rawStopSchema>;
 export type RawLineDetail = z.infer<typeof rawLineDetailSchema>;
 export type RawStopDetail = z.infer<typeof rawStopDetailSchema>;
-export type RawArrivals = z.infer<typeof rawArrivalsSchema>;
 
 /**
  * Pide una ruta de la API y valida la respuesta. Para un id que no existe, la API responde 200 con
@@ -99,6 +84,4 @@ export function fetchStopDetail(stopId: string): Promise<RawStopDetail | null> {
   return request(`/parada/${COMPANY_ID}/${stopId}`, rawStopDetailSchema, { incluirLineas: 'true', ...WGS84 });
 }
 
-export async function fetchArrivals(stopId: string): Promise<RawArrivals> {
-  return (await request('/cuandollega', rawArrivalsSchema, { parada: stopId })) ?? [];
-}
+// Los arribos no pasan por acá: los pide el navegador directo (ver municipalArrivals en shared).

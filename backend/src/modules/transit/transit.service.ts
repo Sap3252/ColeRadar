@@ -1,12 +1,10 @@
-import type { Arrival, Coordinates, Line, LineRoute, RouteStop, Stop } from '@coleradar/shared';
+import type { Coordinates, Line, LineRoute, RouteStop, Stop } from '@coleradar/shared';
 import { createCache } from '../../utils/cache.js';
 import { HttpError } from '../../utils/HttpError.js';
 import {
-  fetchArrivals,
   fetchLineDetail,
   fetchLines,
   fetchStopDetail,
-  type RawArrivals,
   type RawLine,
   type RawLineDetail,
   type RawStop,
@@ -14,18 +12,21 @@ import {
 import { buildRouteLegs } from './routeDirections.js';
 import { createMongoStore } from './transitCacheStore.js';
 
-// RNF-11: líneas, paradas y recorridos casi no cambian; los arribos, sí.
+// RNF-11: líneas, paradas y recorridos casi no cambian. Los arribos, que sí cambian, los pide el
+// navegador directo a la Municipalidad (ver municipalArrivals en shared).
 // La API municipal no les responde a los servidores en la nube (Render, Vercel), así que en producción
 // los datos fijos salen de la copia en Mongo que hace npm run sync:transit desde una PC en Argentina.
 // Se consideran vigentes 30 días para no esperar en cada pedido a una API que no va a contestar.
 const STATIC_DATA_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-const ARRIVALS_TTL_MS = 30_000;
-const MINUTE_MS = 60_000;
 const ALL_LINES_KEY = 'all';
+const ALL_STOP_IDS_KEY = 'ids';
 /** Líneas que se piden a la vez al sincronizar, para no saturar la API municipal. */
 const SYNC_LINES_AT_ONCE = 4;
 /** Paradas que se guardan a la vez en Mongo al sincronizar. */
 const SYNC_STOPS_AT_ONCE = 25;
+
+const LINE_NOT_FOUND = 'Línea no encontrada';
+const STOP_NOT_FOUND = 'Parada no encontrada';
 
 // Los ids de la API municipal son números: cualquier otra cosa no existe y no vale la pena consultarla.
 const NUMERIC_ID = /^\d+$/;
@@ -47,8 +48,12 @@ const stopsCache = createCache<Stop | null>({
   maxEntries: 10_000,
   persistentStore: createMongoStore('stop'),
 });
-// Los arribos no: un "llega en 3 minutos" viejo confunde más de lo que ayuda.
-const arrivalsCache = createCache<Arrival[]>({ ttlMs: ARRIVALS_TTL_MS, maxEntries: 2_000 });
+/** Ids de todas las paradas copiadas: permite responder "no existe" sin consultar la API. */
+const stopIdsCache = createCache<string[]>({
+  ttlMs: STATIC_DATA_TTL_MS,
+  maxEntries: 1,
+  persistentStore: createMongoStore('stops'),
+});
 
 export const toLine = ({ id, nombreEmpresa, nombre, color }: RawLine): Line => ({
   id,
@@ -73,25 +78,6 @@ function toLineRoute(raw: RawLineDetail): LineRoute {
   return { line: toLine(raw), legs: buildRouteLegs(raw.paradas.map(toRouteStop), paths) };
 }
 
-/**
- * La API marca todos los arribos como "Actualizado", así que eso no alcanza para saber si son en
- * tiempo real. Un desvío horario de exactamente 0 indica que no hay seguimiento de la unidad y se
- * muestra el horario programado.
- */
-function toArrivals(raw: RawArrivals, now: number): Arrival[] {
-  return raw
-    .flatMap(({ linea, arribos }) =>
-      arribos.map(({ arriboEnMinutos, tipo, desvioHorario }) => ({
-        line: linea.nombre,
-        minutes: arriboEnMinutos,
-        arrivalTime: new Date(now + arriboEnMinutos * MINUTE_MS).toISOString(),
-        source: tipo === 'Actualizado' && desvioHorario ? ('realtime' as const) : ('scheduled' as const),
-        delaySeconds: desvioHorario,
-      })),
-    )
-    .sort((a, b) => a.minutes - b.minutes);
-}
-
 function ensureNumericId(id: string, notFoundMessage: string) {
   if (!NUMERIC_ID.test(id)) throw new HttpError(404, notFoundMessage);
 }
@@ -109,26 +95,43 @@ async function loadStop(stopId: string): Promise<Stop | null> {
   return raw ? { ...toRouteStop(raw), lines: raw.lineas.map(({ nombre }) => nombre) } : null;
 }
 
+/**
+ * Ids de las paradas copiadas por la sincronización, o null si nunca se sincronizó. Esta lista solo
+ * la arma npm run sync:transit: si no está (o Mongo no responde), no se descarta ninguna parada y se
+ * sigue el camino normal.
+ */
+async function findSyncedStopIds(): Promise<string[] | null> {
+  try {
+    return await stopIdsCache.get(ALL_STOP_IDS_KEY, () => Promise.reject(new Error('Sin sincronizar')));
+  } catch {
+    return null;
+  }
+}
+
 export async function listLines(): Promise<Line[]> {
   return linesCache.get(ALL_LINES_KEY, loadLines);
 }
 
 /** Recorrido de ida y de vuelta de una línea, con sus paradas en el orden en que pasa el colectivo. */
 export async function getLineRoute(lineId: string): Promise<LineRoute> {
-  const notFoundMessage = 'Línea no encontrada';
-  ensureNumericId(lineId, notFoundMessage);
+  ensureNumericId(lineId, LINE_NOT_FOUND);
+  // Si no está en la lista de líneas, no existe: se responde enseguida sin consultar la API.
+  const lines = await listLines();
+  if (!lines.some(({ id }) => id === lineId)) throw new HttpError(404, LINE_NOT_FOUND);
 
   const route = await routesCache.get(lineId, () => loadLineRoute(lineId));
-  if (!route) throw new HttpError(404, notFoundMessage);
+  if (!route) throw new HttpError(404, LINE_NOT_FOUND);
   return route;
 }
 
 export async function getStop(stopId: string): Promise<Stop> {
-  const notFoundMessage = 'Parada no encontrada';
-  ensureNumericId(stopId, notFoundMessage);
+  ensureNumericId(stopId, STOP_NOT_FOUND);
+  // Con la lista de paradas copiadas, una que no figura no existe: se responde enseguida.
+  const syncedStopIds = await findSyncedStopIds();
+  if (syncedStopIds && !syncedStopIds.includes(stopId)) throw new HttpError(404, STOP_NOT_FOUND);
 
   const stop = await stopsCache.get(stopId, () => loadStop(stopId));
-  if (!stop) throw new HttpError(404, notFoundMessage);
+  if (!stop) throw new HttpError(404, STOP_NOT_FOUND);
   return stop;
 }
 
@@ -170,12 +173,6 @@ export async function syncStaticTransitData(report: (message: string) => void): 
 
   const stops = collectStops(routes);
   await runInBatches(stops, SYNC_STOPS_AT_ONCE, (stop) => stopsCache.refresh(stop.id, async () => stop));
+  await stopIdsCache.refresh(ALL_STOP_IDS_KEY, async () => stops.map(({ id }) => id));
   report(`Paradas: ${stops.length}`);
-}
-
-/** Próximos arribos de una parada, del más cercano al más lejano. */
-export async function getStopArrivals(stopId: string): Promise<Arrival[]> {
-  // La API devuelve [] tanto si la parada no tiene arribos como si no existe: se confirma antes.
-  await getStop(stopId);
-  return arrivalsCache.get(stopId, async () => toArrivals(await fetchArrivals(stopId), Date.now()));
 }
