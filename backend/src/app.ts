@@ -10,6 +10,7 @@ import { noticesRouter } from './modules/notices/notice.routes.js';
 import { noticeSuggestionsRouter } from './modules/noticeSuggestions/noticeSuggestion.routes.js';
 import { placesRouter } from './modules/places/place.routes.js';
 import { transitRouter } from './modules/transit/transit.routes.js';
+import { usersRouter } from './modules/users/user.routes.js';
 
 export const app = express();
 
@@ -31,6 +32,7 @@ app.use('/api/notices', noticesRouter);
 app.use('/api/notice-suggestions', noticeSuggestionsRouter);
 app.use('/api/places', placesRouter);
 app.use('/api/transit', transitRouter);
+app.use('/api/admin/users', usersRouter);
 
 app.use(notFound);
 app.use(errorHandler);
