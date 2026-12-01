@@ -95,5 +95,13 @@ export function createCache<T>({ ttlMs, maxEntries, persistentStore }: CacheOpti
       pending.set(key, request);
       return request;
     },
+
+    /** Pide el valor a la fuente aunque el guardado siga fresco, y lo guarda. Si la fuente falla, tira el error. */
+    async refresh(key: string, loader: () => Promise<T>): Promise<T> {
+      const value = await loader();
+      remember(key, value);
+      await writePersisted(key, value);
+      return value;
+    },
   };
 }
