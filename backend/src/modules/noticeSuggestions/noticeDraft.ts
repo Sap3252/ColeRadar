@@ -15,10 +15,21 @@ function truncate(text: string, maxLength: number): string {
   return text.length <= maxLength ? text : `${text.slice(0, maxLength - ELLIPSIS.length).trimEnd()}${ELLIPSIS}`;
 }
 
-/** "Corte vial en Av. San Martín" es un corte; todo lo demás que publica el Ente bajo "Desvíos", un desvío. */
-function guessNoticeType(title: string): NoticeType {
-  const normalizedTitle = title.toLowerCase();
-  return normalizedTitle.includes('corte') && !normalizedTitle.includes('desv') ? 'corte' : 'desvio';
+/**
+ * "Refuerzo de líneas por la Noche de Peatonales" es un refuerzo y "Corte vial en Av. San Martín", un
+ * corte. Si nombra desvíos, gana el desvío, que es lo que más cambia el viaje. null si no nombra ninguno.
+ */
+function findNoticeType(text: string): NoticeType | null {
+  const normalizedText = text.toLowerCase();
+  if (normalizedText.includes('desv')) return 'desvio';
+  if (normalizedText.includes('refuerz')) return 'refuerzo';
+  if (normalizedText.includes('corte')) return 'corte';
+  return null;
+}
+
+/** Primero mira el título; si no dice nada, la bajada. Los cambios de recorrido quedan como desvío. */
+function guessNoticeType(post: EmrPost): NoticeType {
+  return findNoticeType(post.title) ?? findNoticeType(post.summary) ?? 'desvio';
 }
 
 /**
@@ -37,7 +48,7 @@ function buildDescription(post: EmrPost, paragraphs: string[]): string {
 export function buildNoticeDraft(post: EmrPost, paragraphs: string[], lineNames: string[]): NoticeDraft {
   return {
     title: truncate(post.title, NOTICE_TITLE_MAX_LENGTH),
-    type: guessNoticeType(post.title),
+    type: guessNoticeType(post),
     description: buildDescription(post, paragraphs),
     affectedLines: findMentionedLines([post.title, post.summary, ...paragraphs].join('\n'), lineNames),
   };

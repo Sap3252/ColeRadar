@@ -6,11 +6,11 @@ import type {
 import { isValidObjectId } from 'mongoose';
 import { HttpError } from '../../utils/HttpError.js';
 import { listLines } from '../transit/transit.service.js';
-import { fetchDetourPosts, fetchPostParagraphs } from './emrBlog.js';
+import { fetchPostParagraphs, fetchServicePosts } from './emrBlog.js';
 import { buildNoticeDraft } from './noticeDraft.js';
 import { NoticeSuggestionModel, type NoticeSuggestionDocument } from './noticeSuggestion.model.js';
 
-/** Las notas más viejas que esto ya no se sugieren: lo más probable es que el desvío haya terminado. */
+/** Las notas más viejas que esto ya no se sugieren: lo más probable es que el desvío o el refuerzo haya terminado. */
 const MAX_POST_AGE_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -39,12 +39,12 @@ async function findSuggestion(id: string): Promise<NoticeSuggestionDocument> {
 }
 
 /**
- * Lee las notas de desvíos del Ente de los últimos 30 días y guarda como sugerencia cada una que todavía
- * no se haya visto. Solo se baja el cuerpo de las notas nuevas.
+ * Lee las notas del Ente de los últimos 30 días sobre desvíos, cortes y refuerzos, y guarda como
+ * sugerencia cada una que todavía no se haya visto. Solo se baja el cuerpo de las notas nuevas.
  */
 export async function syncNoticeSuggestions(): Promise<SyncNoticeSuggestionsResult> {
   const oldestAllowed = new Date(Date.now() - MAX_POST_AGE_DAYS * DAY_MS);
-  const recentPosts = (await fetchDetourPosts()).filter((post) => post.publishedAt >= oldestAllowed);
+  const recentPosts = await fetchServicePosts(oldestAllowed);
 
   const known = await NoticeSuggestionModel.find(
     { sourceUrl: { $in: recentPosts.map((post) => post.sourceUrl) } },

@@ -15,12 +15,12 @@ import {
 import { NoticeSuggestionItem } from './NoticeSuggestionItem'
 
 function describeSyncResult(added: number): string {
-  if (added === 0) return 'No hay desvíos nuevos del Ente'
-  return added === 1 ? 'Hay 1 desvío nuevo para revisar' : `Hay ${added} desvíos nuevos para revisar`
+  if (added === 0) return 'No hay novedades del Ente'
+  return added === 1 ? 'Hay 1 nota nueva para revisar' : `Hay ${added} notas nuevas para revisar`
 }
 
 /**
- * Desvíos que publicó el Ente de la Movilidad en su sitio, para convertirlos en avisos. Se buscan a
+ * Desvíos, cortes y refuerzos que publicó el Ente de la Movilidad en su sitio, para convertirlos en avisos. Se buscan a
  * pedido del admin, que revisa cada borrador antes de publicarlo.
  */
 export function NoticeSuggestionsPanel() {
@@ -47,15 +47,15 @@ export function NoticeSuggestionsPanel() {
   }
 
   const renderContent = () => {
-    if (isLoading) return <LoadingIndicator message="Cargando desvíos del Ente…" />
+    if (isLoading) return <LoadingIndicator message="Cargando novedades del Ente…" />
     if (isError || !suggestions) {
-      return <LoadError message="No pudimos cargar los desvíos del Ente." onRetry={refetch} />
+      return <LoadError message="No pudimos cargar las novedades del Ente." onRetry={refetch} />
     }
     if (suggestions.length === 0) {
       return (
         <EmptyState
-          title="No hay desvíos del Ente para revisar"
-          description="Buscá novedades para traer las notas de desvíos del último mes que todavía no viste."
+          title="No hay novedades del Ente para revisar"
+          description="Buscá novedades para traer las notas del último mes sobre desvíos, cortes y refuerzos que todavía no viste."
         />
       )
     }
@@ -78,7 +78,7 @@ export function NoticeSuggestionsPanel() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <h2 id="notice-suggestions-title" className="text-lg font-semibold">
-            Desvíos publicados por el Ente
+            Novedades del Ente de la Movilidad
           </h2>
           <p className="text-sm text-muted-foreground">
             Notas de emr.gov.ar con un borrador de aviso. Revisá las líneas y las fechas antes de publicarlo.

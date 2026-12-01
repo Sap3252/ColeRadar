@@ -54,7 +54,7 @@ export const EMPTY_NOTICE_FORM: NoticeFormValues = {
 
 /**
  * Borrador a partir de una nota del Ente: empieza el día que se publicó y sin fecha de fin, porque las
- * fechas del desvío vienen escritas en el texto de la nota y las tiene que completar el admin.
+ * fechas del desvío o del refuerzo vienen escritas en el texto de la nota y las tiene que completar el admin.
  */
 export function toNoticeFormValuesFromSuggestion(suggestion: NoticeSuggestion): NoticeFormValues {
   return {
