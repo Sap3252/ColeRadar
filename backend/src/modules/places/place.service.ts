@@ -34,9 +34,39 @@ function toPlace(place: PlaceDocument): Place {
   };
 }
 
+// Cada letra busca también sus versiones con tilde, diéresis o virgulilla, en minúscula y mayúscula.
+const ACCENT_VARIANTS: Record<string, string> = {
+  a: 'aáàâäAÁÀÂÄ',
+  e: 'eéèêëEÉÈÊË',
+  i: 'iíìîïIÍÌÎÏ',
+  o: 'oóòôöOÓÒÔÖ',
+  u: 'uúùûüUÚÙÛÜ',
+  n: 'nñNÑ',
+};
+
 /** Lo que escribe el usuario se busca tal cual: "(" o "." no tienen que funcionar como regex. */
 function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Quita tildes, diéresis y la virgulilla de la ñ: "Álvarez" → "Alvarez", "Ñandú" → "Nandu". */
+function removeAccents(text: string): string {
+  // NFD separa cada letra de su marca ("á" → "a" + "´"); después se borran las marcas.
+  return text.normalize('NFD').replace(/\p{M}/gu, '');
+}
+
+/**
+ * Patrón que no distingue mayúsculas ni tildes: "alvarez" encuentra "Álvarez" y "río" encuentra "Rio".
+ * Mongo no tiene búsquedas por regex que ignoren tildes, así que se arma con una clase por letra.
+ */
+function toAccentInsensitivePattern(text: string): RegExp {
+  const pattern = [...removeAccents(text)]
+    .map((char) => {
+      const variants = ACCENT_VARIANTS[char.toLowerCase()];
+      return variants ? `[${variants}]` : escapeRegExp(char);
+    })
+    .join('');
+  return new RegExp(pattern, 'i');
 }
 
 function buildListFilter({ category, featured, search }: ListPlacesQuery): QueryFilter<PlaceDocument> {
@@ -44,7 +74,7 @@ function buildListFilter({ category, featured, search }: ListPlacesQuery): Query
   if (category) filter.category = category;
   if (featured !== undefined) filter.featured = featured;
   if (search) {
-    const pattern = new RegExp(escapeRegExp(search), 'i');
+    const pattern = toAccentInsensitivePattern(search);
     filter.$or = [{ name: pattern }, { aliases: pattern }];
   }
   return filter;
