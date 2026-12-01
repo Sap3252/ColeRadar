@@ -4,6 +4,7 @@ import { generatePath } from 'react-router'
 export const PATHS = {
   home: '/',
   lines: '/lineas',
+  line: '/lineas/:id',
   places: '/lugares',
   stops: '/paradas',
   stop: '/paradas/:id',
@@ -22,6 +23,7 @@ export const PATHS = {
 /** Parámetro de la URL del planificador con el id del lugar de destino. */
 export const PLANNER_DESTINATION_PARAM = 'destino'
 
+export const getLinePath = (id: string) => generatePath(PATHS.line, { id })
 export const getStopPath = (id: string) => generatePath(PATHS.stop, { id })
 export const getEditPlacePath = (id: string) => generatePath(PATHS.adminEditPlace, { id })
 export const getEditNoticePath = (id: string) => generatePath(PATHS.adminEditNotice, { id })

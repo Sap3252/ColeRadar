@@ -191,3 +191,18 @@
 .trip-endpoint--destination {
   fill: oklch(0.577 0.245 27.325);
 }
+/* Recorrido de una línea y sus paradas, en la ficha de cada línea. */
+.line-route {
+  stroke: oklch(0.546 0.245 262.881);
+  stroke-width: 5;
+  stroke-opacity: 0.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.line-stop {
+  fill: white;
+  fill-opacity: 1;
+  stroke: oklch(0.546 0.245 262.881);
+  stroke-width: 2;
+}
