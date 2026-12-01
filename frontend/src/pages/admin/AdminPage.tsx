@@ -1,4 +1,4 @@
-import { ChevronRight, MapPin, Megaphone, type LucideIcon } from 'lucide-react'
+import { ChevronRight, MapPin, Megaphone, Users, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -24,6 +24,12 @@ const ADMIN_SECTIONS: AdminSection[] = [
     description: 'Cargá, editá o dá de baja los lugares de interés.',
     path: PATHS.adminPlaces,
     icon: MapPin,
+  },
+  {
+    title: 'Usuarios',
+    description: 'Mirá quién se registró y elegí quién puede administrar.',
+    path: PATHS.adminUsers,
+    icon: Users,
   },
 ]
 

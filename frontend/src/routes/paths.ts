@@ -18,6 +18,7 @@ export const PATHS = {
   adminNotices: '/admin/avisos',
   adminNewNotice: '/admin/avisos/nuevo',
   adminEditNotice: '/admin/avisos/:id/editar',
+  adminUsers: '/admin/usuarios',
 } as const
 
 /** Parámetro de la URL del planificador con el id del lugar de destino. */
