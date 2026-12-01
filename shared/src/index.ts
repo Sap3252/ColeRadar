@@ -1,6 +1,7 @@
 export * from './errors.js'
 export * from './location.js'
 export * from './municipalArrivals.js'
+export * from './municipalPlanner.js'
 export * from './notices.js'
 export * from './pagination.js'
 export * from './places.js'
