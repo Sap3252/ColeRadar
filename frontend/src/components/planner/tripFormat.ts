@@ -21,6 +21,7 @@ export const TRIP_MODE_ICONS: Record<TripMode, LucideIcon> = {
 const timeFormatter = new Intl.DateTimeFormat('es-AR', {
   hour: '2-digit',
   minute: '2-digit',
+  hourCycle: 'h23',
   timeZone: 'America/Argentina/Buenos_Aires',
 })
 
