@@ -11,6 +11,9 @@ export const DEFAULT_TRIP_MODE: TripMode = 'bus'
 /** Con menos letras la búsqueda de direcciones devuelve demasiado. */
 export const MIN_GEOCODE_LENGTH = 3
 
+/** Cada resultado necesita otra consulta para convertir sus coordenadas: se limitan. */
+export const MAX_GEOCODE_RESULTS = 5
+
 /** Un viaje a planificar: de dónde, a dónde y cómo. */
 export interface TripQuery {
   from: Coordinates
