@@ -9,7 +9,7 @@ import {
   type NoticeType,
 } from '@coleradar/shared';
 import { z } from 'zod';
-import { env } from '../../config/env.js';
+import { getAnthropicClient } from '../../config/anthropic.js';
 import { HttpError } from '../../utils/HttpError.js';
 import { resolveDateRange } from './noticeDates.js';
 
@@ -19,7 +19,6 @@ const MAX_TOKENS = 16_000;
 const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
 const ELLIPSIS = '…';
 
-const MISSING_KEY_MESSAGE = 'Falta configurar ANTHROPIC_API_KEY en el servidor para armar los borradores.';
 const INVALID_KEY_MESSAGE = 'La clave de Anthropic (ANTHROPIC_API_KEY) no es válida o no tiene permisos.';
 
 const SYSTEM_PROMPT = `Convertís desvíos del transporte urbano de Rosario en borradores de aviso para una app de colectivos.
@@ -75,14 +74,6 @@ export interface DraftSource {
   referenceDate: Date;
 }
 
-let client: Anthropic | undefined;
-
-function getClient(): Anthropic {
-  if (!env.ANTHROPIC_API_KEY) throw new HttpError(503, MISSING_KEY_MESSAGE);
-  client ??= new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
-  return client;
-}
-
 function truncate(text: string, maxLength: number): string {
   return text.length <= maxLength ? text : `${text.slice(0, maxLength - ELLIPSIS.length).trimEnd()}${ELLIPSIS}`;
 }
@@ -109,7 +100,7 @@ async function askModel(text: string, lineNames: string[]) {
 }
 
 async function requestDraft(text: string, lineNames: string[]) {
-  const response = await getClient().beta.messages.parse({
+  const response = await getAnthropicClient().beta.messages.parse({
     model: MODEL,
     max_tokens: MAX_TOKENS,
     betas: [FALLBACK_BETA],
