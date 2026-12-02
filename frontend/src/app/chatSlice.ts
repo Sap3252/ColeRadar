@@ -1,8 +1,12 @@
-import type { ChatTranscriptMessage, Coordinates } from '@coleradar/shared'
+import type { ChatResponse, ChatTranscriptMessage, Coordinates } from '@coleradar/shared'
 import { createSlice, nanoid, type PayloadAction } from '@reduxjs/toolkit'
 
 // Estado del asistente (RF-14). Vive en Redux para que la conversación siga abierta al cambiar de
-// pantalla. transcript es el historial que devuelve el backend: se guarda y se reenvía sin tocarlo.
+// pantalla. transcript es el historial que devuelve el backend y signature, su firma: los dos se
+// guardan y se reenvían sin tocarlos.
+
+/** Lo que devuelve cada respuesta del backend para mandar en el pedido siguiente. */
+type SignedTranscript = Pick<ChatResponse, 'transcript' | 'signature'>
 
 export interface ChatEntry {
   id: string
@@ -18,6 +22,8 @@ interface ChatState {
   ownerId: string | null
   entries: ChatEntry[]
   transcript: ChatTranscriptMessage[]
+  /** Sin historial todavía, no hay firma. */
+  signature: string | null
   isThinking: boolean
   /** Qué está haciendo el asistente mientras se espera la respuesta, por ejemplo "Armando el viaje…". */
   activity: string | null
@@ -30,6 +36,7 @@ const initialState: ChatState = {
   ownerId: null,
   entries: [],
   transcript: [],
+  signature: null,
   isThinking: false,
   activity: null,
   location: null,
@@ -65,12 +72,14 @@ const chatSlice = createSlice({
       state.isThinking = true
       state.activity = null
     },
-    toolsRequested(state, { payload }: PayloadAction<{ transcript: ChatTranscriptMessage[]; activity: string }>) {
+    toolsRequested(state, { payload }: PayloadAction<SignedTranscript & { activity: string }>) {
       state.transcript = payload.transcript
+      state.signature = payload.signature
       state.activity = payload.activity
     },
-    answered(state, { payload }: PayloadAction<{ transcript: ChatTranscriptMessage[]; text: string }>) {
+    answered(state, { payload }: PayloadAction<SignedTranscript & { text: string }>) {
       state.transcript = payload.transcript
+      state.signature = payload.signature
       state.entries.push(newEntry('assistant', payload.text))
       state.isThinking = false
       state.activity = null

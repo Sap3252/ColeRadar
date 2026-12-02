@@ -42,6 +42,7 @@ function getChatErrorMessage(error: unknown): string {
 export function useAssistantChat() {
   const dispatch = useAppDispatch()
   const transcript = useAppSelector((state) => state.chat.transcript)
+  const signature = useAppSelector((state) => state.chat.signature)
   const location = useAppSelector((state) => state.chat.location)
   const [sendChat] = useSendChatMutation()
 
@@ -54,19 +55,30 @@ export function useAssistantChat() {
     }
 
     try {
-      let response = await sendChat({ transcript, message: question, location: location ?? undefined }).unwrap()
+      let response = await sendChat({
+        transcript,
+        signature: signature ?? undefined,
+        message: question,
+        location: location ?? undefined,
+      }).unwrap()
       // El backend corta a los MAX_AGENT_STEPS pasos: este tope solo evita un ida y vuelta sin fin si fallara.
       for (let round = 0; response.reply.type === 'tool_calls'; round++) {
         if (round >= MAX_AGENT_STEPS) {
           dispatch(failed(TOO_MANY_ROUNDS_MESSAGE))
           return
         }
-        const { calls } = response.reply
-        dispatch(toolsRequested({ transcript: response.transcript, activity: TOOL_ACTIVITIES[calls[0].name] }))
-        const toolResults = await Promise.all(calls.map(runCall))
-        response = await sendChat({ transcript: response.transcript, toolResults }).unwrap()
+        const { transcript: nextTranscript, signature: nextSignature, reply } = response
+        dispatch(
+          toolsRequested({
+            transcript: nextTranscript,
+            signature: nextSignature,
+            activity: TOOL_ACTIVITIES[reply.calls[0].name],
+          }),
+        )
+        const toolResults = await Promise.all(reply.calls.map(runCall))
+        response = await sendChat({ transcript: nextTranscript, signature: nextSignature, toolResults }).unwrap()
       }
-      dispatch(answered({ transcript: response.transcript, text: response.reply.text }))
+      dispatch(answered({ transcript: response.transcript, signature: response.signature, text: response.reply.text }))
     } catch (error) {
       dispatch(failed(getChatErrorMessage(error)))
     }
