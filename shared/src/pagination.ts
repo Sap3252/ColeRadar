@@ -9,13 +9,15 @@ export const paginationQuerySchema = z.object({
     .number({ error: 'La página debe ser un número' })
     .int('La página debe ser un número entero')
     .min(1, 'La página mínima es 1')
-    .default(DEFAULT_PAGE),
+    .default(DEFAULT_PAGE)
+    .describe('Número de página, desde 1'),
   limit: z.coerce
     .number({ error: 'El límite debe ser un número' })
     .int('El límite debe ser un número entero')
     .min(1, 'El límite mínimo es 1')
     .max(MAX_LIMIT, `El límite máximo es ${MAX_LIMIT}`)
-    .default(DEFAULT_LIMIT),
+    .default(DEFAULT_LIMIT)
+    .describe('Elementos por página'),
 })
 
 export type PaginationQuery = z.infer<typeof paginationQuerySchema>
