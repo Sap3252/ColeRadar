@@ -1,4 +1,13 @@
-import { MAX_TRIP_TOOL_OPTIONS, type GeocodedLocation, type TripLeg, type TripOption, type TripPoint } from '@coleradar/shared'
+import {
+  MAX_ARRIVAL_TOOL_RESULTS,
+  MAX_TRIP_TOOL_OPTIONS,
+  type Arrival,
+  type ArrivalSource,
+  type GeocodedLocation,
+  type TripLeg,
+  type TripOption,
+  type TripPoint,
+} from '@coleradar/shared'
 import { formatDistance, formatDuration, formatTime } from '@/components/planner/tripFormat'
 
 // Lo que se le devuelve a Claude: solo lo que necesita para responder, ya en palabras y con los horarios
@@ -33,3 +42,21 @@ const summarizeTripOption = (option: TripOption) => ({
 export const summarizeTripOptions = (options: TripOption[]) => ({
   options: options.slice(0, MAX_TRIP_TOOL_OPTIONS).map(summarizeTripOption),
 })
+
+const ARRIVAL_SOURCE_LABELS: Record<ArrivalSource, string> = {
+  realtime: 'tiempo real',
+  scheduled: 'programado',
+}
+
+const summarizeArrival = ({ line, minutes, arrivalTime, source }: Arrival) => ({
+  line,
+  minutes,
+  time: formatTime(arrivalTime),
+  source: ARRIVAL_SOURCE_LABELS[source],
+})
+
+/** Los próximos arribos, solo de esa línea si se indicó; total dice cuántos había antes de recortar. */
+export function summarizeArrivals(arrivals: Arrival[], line?: string) {
+  const forLine = line ? arrivals.filter((arrival) => arrival.line === line) : arrivals
+  return { total: forLine.length, results: forLine.slice(0, MAX_ARRIVAL_TOOL_RESULTS).map(summarizeArrival) }
+}

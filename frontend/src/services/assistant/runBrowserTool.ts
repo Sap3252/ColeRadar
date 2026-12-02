@@ -1,7 +1,13 @@
-import { geocodeToolInputSchema, tripToolInputSchema, type BrowserToolName } from '@coleradar/shared'
+import {
+  geocodeToolInputSchema,
+  stopArrivalsToolInputSchema,
+  tripToolInputSchema,
+  type BrowserToolName,
+} from '@coleradar/shared'
 import { z } from 'zod'
+import { fetchStopArrivals } from '../municipalArrivals'
 import { fetchTripOptions, searchLocations } from '../municipalPlanner'
-import { summarizeLocations, summarizeTripOptions } from './toolSummaries'
+import { summarizeArrivals, summarizeLocations, summarizeTripOptions } from './toolSummaries'
 
 /**
  * Lo que se le devuelve a Claude. Si isError es true, content explica qué falló para que Claude
@@ -43,6 +49,11 @@ const TOOL_RUNNERS: Record<BrowserToolName, (rawInput: unknown) => Promise<Brows
     inputSchema: tripToolInputSchema,
     run: async (trip) => summarizeTripOptions(await fetchTripOptions(trip)),
     unavailableMessage: 'El planificador de la Municipalidad no respondió. Puede que vuelva en unos minutos.',
+  }),
+  proximos_arribos: createToolRunner({
+    inputSchema: stopArrivalsToolInputSchema,
+    run: async ({ stopId, line }) => summarizeArrivals(await fetchStopArrivals(stopId), line),
+    unavailableMessage: 'La Municipalidad no respondió con los arribos de esa parada. Puede que vuelva en unos minutos.',
   }),
 }
 
