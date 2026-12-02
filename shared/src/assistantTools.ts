@@ -8,11 +8,13 @@ import { DEFAULT_TRIP_MODE, MAX_GEOCODE_RESULTS, MIN_GEOCODE_LENGTH, TRIP_MODES 
 // Para pasar el esquema a JSON Schema: z.toJSONSchema(inputSchema, { io: 'input' }). Con io 'input'
 // los campos con valor por defecto, como mode, quedan opcionales para Claude.
 
-export const BROWSER_TOOL_NAMES = ['geocodificar', 'como_llego'] as const
+export const BROWSER_TOOL_NAMES = ['geocodificar', 'como_llego', 'proximos_arribos'] as const
 export type BrowserToolName = (typeof BROWSER_TOOL_NAMES)[number]
 
 /** Con más opciones la respuesta crece mucho y Claude casi nunca las necesita. */
 export const MAX_TRIP_TOOL_OPTIONS = 3
+/** Los próximos arribos que se le pasan a Claude: más allá de estos casi nunca le sirven. */
+export const MAX_ARRIVAL_TOOL_RESULTS = 6
 
 export const isBrowserToolName = (name: string): name is BrowserToolName =>
   (BROWSER_TOOL_NAMES as readonly string[]).includes(name)
@@ -34,8 +36,23 @@ export const tripToolInputSchema = z.object({
     .describe('bus = en colectivo (si no se indica), walk = caminando, bike = en bicicleta'),
 })
 
+export const stopArrivalsToolInputSchema = z.object({
+  stopId: z
+    .string()
+    .trim()
+    .regex(/^\d+$/, 'El número de parada tiene solo dígitos, por ejemplo "2434"')
+    .describe('Número de parada, como lo devuelve paradas_cercanas'),
+  line: z
+    .string()
+    .trim()
+    .min(1)
+    .optional()
+    .describe('Nombre exacto de la línea, como lo devuelve buscar_linea ("101 NEGRO"); sin línea, trae todas'),
+})
+
 export type GeocodeToolInput = z.infer<typeof geocodeToolInputSchema>
 export type TripToolInput = z.infer<typeof tripToolInputSchema>
+export type StopArrivalsToolInput = z.infer<typeof stopArrivalsToolInputSchema>
 
 interface BrowserToolDefinition {
   /** Lo que lee Claude para decidir cuándo usarla. */
@@ -57,5 +74,14 @@ export const BROWSER_TOOLS: Record<BrowserToolName, BrowserToolDefinition> = {
       'opciones con las líneas, los horarios estimados, cuánto se camina y los pasos a seguir. Necesita ' +
       'las coordenadas de origen y destino: conseguilas antes con geocodificar o buscar_lugar.',
     inputSchema: tripToolInputSchema,
+  },
+  proximos_arribos: {
+    description:
+      'Consulta en la Municipalidad (la misma fuente que ¿Cuándo llega?) cuánto falta para que pasen los ' +
+      `colectivos por una parada, del más cercano al más lejano, hasta ${MAX_ARRIVAL_TOOL_RESULTS}. Para cada uno ` +
+      'dice la línea, en cuántos minutos llega, a qué hora (de Rosario) y si es tiempo real (siguen al colectivo) ' +
+      'o programado (solo el horario teórico): aclaralo siempre en la respuesta. Necesita el número de parada: ' +
+      'conseguilo con paradas_cercanas.',
+    inputSchema: stopArrivalsToolInputSchema,
   },
 }

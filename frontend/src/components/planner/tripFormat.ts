@@ -1,4 +1,4 @@
-import type { TripMode } from '@coleradar/shared'
+import { ROSARIO_TIME_ZONE, type TripMode } from '@coleradar/shared'
 import { Bike, Bus, Footprints, type LucideIcon } from 'lucide-react'
 
 const SECONDS_PER_MINUTE = 60
@@ -22,7 +22,7 @@ const timeFormatter = new Intl.DateTimeFormat('es-AR', {
   hour: '2-digit',
   minute: '2-digit',
   hourCycle: 'h23',
-  timeZone: 'America/Argentina/Buenos_Aires',
+  timeZone: ROSARIO_TIME_ZONE,
 })
 
 const kilometersFormatter = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 })

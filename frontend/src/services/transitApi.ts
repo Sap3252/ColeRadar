@@ -1,18 +1,8 @@
-import {
-  getMunicipalArrivalsUrl,
-  rawArrivalsSchema,
-  toArrivals,
-  type Arrival,
-  type Coordinates,
-  type Line,
-  type LineRoute,
-  type NearbyStop,
-  type Stop,
-} from '@coleradar/shared'
+import type { Arrival, Coordinates, Line, LineRoute, NearbyStop, Stop } from '@coleradar/shared'
 import type { FetchBaseQueryError } from '@reduxjs/toolkit/query'
 import { api } from './api'
+import { fetchStopArrivals } from './municipalArrivals'
 
-const ARRIVALS_TIMEOUT_MS = 8_000
 const ARRIVALS_UNAVAILABLE_MESSAGE =
   'No pudimos consultar los arribos en la Municipalidad. Probá de nuevo en unos minutos.'
 
@@ -45,17 +35,11 @@ export const transitApi = api.injectEndpoints({
         params: { lat, lng, radius: radiusMeters },
       }),
     }),
-    // La API municipal no les responde a los servidores en la nube, pero sí al navegador: los arribos
-    // se piden directo a la Municipalidad y se validan con el mismo esquema que usaba el backend.
+    // Los arribos se piden directo a la Municipalidad desde el navegador (ver municipalArrivals).
     getStopArrivals: build.query<Arrival[], string>({
       async queryFn(stopId) {
         try {
-          const response = await fetch(getMunicipalArrivalsUrl(stopId), {
-            signal: AbortSignal.timeout(ARRIVALS_TIMEOUT_MS),
-          })
-          if (!response.ok) return { error: arrivalsUnavailableError }
-          const raw = rawArrivalsSchema.parse(await response.json())
-          return { data: toArrivals(raw, Date.now()) }
+          return { data: await fetchStopArrivals(stopId) }
         } catch {
           // Sin respuesta, tiempo agotado o un formato que cambió: para el usuario es lo mismo.
           return { error: arrivalsUnavailableError }
