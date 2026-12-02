@@ -3,6 +3,7 @@ import { chatDocs } from '../modules/assistant/chat.docs.js';
 import { noticeDocs } from '../modules/notices/notice.docs.js';
 import { noticeSuggestionDocs } from '../modules/noticeSuggestions/noticeSuggestion.docs.js';
 import { placeDocs } from '../modules/places/place.docs.js';
+import { sessionDocs } from '../modules/sessions/session.docs.js';
 import { transitDocs } from '../modules/transit/transit.docs.js';
 import { userDocs } from '../modules/users/user.docs.js';
 import { authDocs } from './auth.docs.js';
@@ -22,7 +23,7 @@ const SECTIONS: DocsSection[] = [
   placeDocs,
   transitDocs,
   userDocs,
-  chatDocs,
+  sessionDocs,
 ];
 
 export const swaggerDocument: OpenAPIV2.Document = {
