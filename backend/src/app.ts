@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import { toNodeHandler } from 'better-auth/node';
 import { auth } from './config/auth.js';
 import { env } from './config/env.js';
+import { docsRouter } from './docs/docs.routes.js';
 import { notFound } from './middlewares/notFound.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { noticesRouter } from './modules/notices/notice.routes.js';
@@ -33,6 +34,7 @@ app.use('/api/notice-suggestions', noticeSuggestionsRouter);
 app.use('/api/places', placesRouter);
 app.use('/api/transit', transitRouter);
 app.use('/api/admin/users', usersRouter);
+app.use('/api', docsRouter);
 
 app.use(notFound);
 app.use(errorHandler);
