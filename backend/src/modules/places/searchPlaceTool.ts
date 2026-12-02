@@ -1,10 +1,10 @@
 import { PLACE_CATEGORIES, type Place } from '@coleradar/shared';
 import { z } from 'zod';
+import { createAssistantTool } from '../../utils/assistantTool.js';
 import { listPlaces } from './place.service.js';
 
 // Herramienta buscar_lugar del asistente: busca en los lugares que cargan los admin, con sus alias
 // ("el Monumento", "la Siberia"). La ejecuta el backend porque los lugares están en nuestra base.
-// Para ofrecérsela a Claude: z.toJSONSchema(searchPlaceTool.inputSchema, { io: 'input' }).
 
 /** Con más resultados la respuesta crece y Claude casi nunca los necesita: total avisa si hay más. */
 const MAX_RESULTS = 5;
@@ -23,12 +23,6 @@ const searchPlaceToolInputSchema = z
     message: 'Indicá un texto a buscar, una categoría o las dos cosas',
   });
 
-/** Lo que se le devuelve a Claude. Si isError es true, content explica qué falló para que corrija el pedido. */
-interface ToolResult {
-  content: string;
-  isError: boolean;
-}
-
 /** Solo lo que Claude necesita para responder y para pasarle las coordenadas a como_llego. */
 const summarizePlace = ({ id, name, category, address, lat, lng }: Place) => ({
   id,
@@ -39,17 +33,7 @@ const summarizePlace = ({ id, name, category, address, lat, lng }: Place) => ({
   lng,
 });
 
-/** Busca en la base. Los datos inválidos vuelven como resultado; solo tira error si falla la base. */
-async function runSearchPlaceTool(rawInput: unknown): Promise<ToolResult> {
-  const input = searchPlaceToolInputSchema.safeParse(rawInput);
-  if (!input.success) return { content: `Datos inválidos: ${z.prettifyError(input.error)}`, isError: true };
-
-  const { text, category } = input.data;
-  const { data, total } = await listPlaces({ search: text, category, page: 1, limit: MAX_RESULTS });
-  return { content: JSON.stringify({ total, results: data.map(summarizePlace) }), isError: false };
-}
-
-export const searchPlaceTool = {
+export const searchPlaceTool = createAssistantTool({
   name: 'buscar_lugar',
   description:
     'Busca entre los lugares de Rosario cargados en ColeRadar (hospitales, facultades, terminales, museos, ' +
@@ -58,5 +42,8 @@ export const searchPlaceTool = {
     'Busca por coincidencia de texto: usá una sola palabra característica y, si no aparece, probá con otra ' +
     'o con geocodificar.',
   inputSchema: searchPlaceToolInputSchema,
-  run: runSearchPlaceTool,
-};
+  execute: async ({ text, category }) => {
+    const { data, total } = await listPlaces({ search: text, category, page: 1, limit: MAX_RESULTS });
+    return { total, results: data.map(summarizePlace) };
+  },
+});
