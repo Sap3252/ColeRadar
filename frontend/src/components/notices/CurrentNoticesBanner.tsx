@@ -1,5 +1,5 @@
 import { MAX_LIMIT, type Notice } from '@coleradar/shared'
-import { Info, TriangleAlert } from 'lucide-react'
+import { Info, LoaderCircle, TriangleAlert } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { useListNoticesQuery } from '@/services/noticesApi'
@@ -43,10 +43,16 @@ function NoticeBannerItem({ notice }: { notice: Notice }) {
 export function CurrentNoticesBanner({ line }: CurrentNoticesBannerProps) {
   const { data, isLoading, isError } = useListNoticesQuery({ current: true, line, limit: MAX_LIMIT })
 
-  // Mientras carga no se muestra nada: el banner no debe empujar el resto de la página.
-  if (isLoading) return null
-
   const renderContent = () => {
+    // El backend gratis de Render tarda hasta un minuto en despertar: sin este aviso parecería roto.
+    if (isLoading) {
+      return (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+          <LoaderCircle className="size-4 animate-spin" aria-hidden />
+          Cargando avisos…
+        </p>
+      )
+    }
     // Si falla, se avisa sin romper la página (el resto de la app sigue funcionando).
     if (isError || !data) {
       return <p className="text-sm text-muted-foreground">No pudimos cargar los avisos en este momento.</p>
