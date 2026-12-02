@@ -24,7 +24,7 @@ const ALL_STOPS_KEY = 'all';
 /** Líneas que se piden a la vez al sincronizar, para no saturar la API municipal. */
 const SYNC_LINES_AT_ONCE = 4;
 /** Cuántas paradas cercanas se devuelven como máximo. */
-const NEARBY_STOPS_LIMIT = 10;
+export const NEARBY_STOPS_LIMIT = 10;
 
 const LINE_NOT_FOUND = 'Línea no encontrada';
 const STOP_NOT_FOUND = 'Parada no encontrada';
