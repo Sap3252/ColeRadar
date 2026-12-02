@@ -1,4 +1,5 @@
 export * from './assistantTools.js'
+export * from './chat.js'
 export * from './emptyValues.js'
 export * from './errors.js'
 export * from './location.js'
