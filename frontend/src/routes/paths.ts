@@ -9,6 +9,7 @@ export const PATHS = {
   stops: '/paradas',
   stop: '/paradas/:id',
   planner: '/como-llego',
+  privacy: '/privacidad',
   login: '/ingresar',
   register: '/registro',
   admin: '/admin',
