@@ -1,13 +1,15 @@
 import { Link } from 'react-router'
 import { AuthCard } from '@/components/auth/AuthCard'
+import { GoogleSignIn } from '@/components/auth/GoogleSignIn'
 import { LoginForm } from '@/components/auth/LoginForm'
+import { FieldGroup } from '@/components/ui/field'
 import { PATHS } from '@/routes/paths'
 
 export function LoginPage() {
   return (
     <AuthCard
       title="Ingresar"
-      description="Entrá con tu email y contraseña."
+      description="Entrá con Google o con tu email y contraseña."
       footer={
         <p>
           ¿No tenés cuenta?{' '}
@@ -17,7 +19,10 @@ export function LoginPage() {
         </p>
       }
     >
-      <LoginForm />
+      <FieldGroup>
+        <GoogleSignIn />
+        <LoginForm />
+      </FieldGroup>
     </AuthCard>
   )
 }
