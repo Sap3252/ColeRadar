@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router'
+import { AssistantWidget } from '@/components/assistant/AssistantWidget'
 import { Toaster } from '@/components/ui/sonner'
 import { Footer } from './Footer'
 import { Header } from './Header'
@@ -11,6 +12,7 @@ export function AppLayout() {
         <Outlet />
       </main>
       <Footer />
+      <AssistantWidget />
       <Toaster richColors position="top-center" />
     </div>
   )
