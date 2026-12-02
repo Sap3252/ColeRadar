@@ -1,7 +1,9 @@
 import type { OpenAPIV2 } from 'openapi-types';
 import { noticeDocs } from '../modules/notices/notice.docs.js';
 import { noticeSuggestionDocs } from '../modules/noticeSuggestions/noticeSuggestion.docs.js';
+import { placeDocs } from '../modules/places/place.docs.js';
 import { transitDocs } from '../modules/transit/transit.docs.js';
+import { userDocs } from '../modules/users/user.docs.js';
 import { authDocs } from './auth.docs.js';
 import { healthDocs } from './health.docs.js';
 import { COMMON_DEFINITIONS, SESSION_SECURITY_NAME, type DocsSection } from './swaggerSchemas.js';
@@ -11,7 +13,15 @@ import { COMMON_DEFINITIONS, SESSION_SECURITY_NAME, type DocsSection } from './s
 
 const API_VERSION = '1.0.0';
 
-const SECTIONS: DocsSection[] = [healthDocs, authDocs, noticeDocs, noticeSuggestionDocs, transitDocs];
+const SECTIONS: DocsSection[] = [
+  healthDocs,
+  authDocs,
+  noticeDocs,
+  noticeSuggestionDocs,
+  placeDocs,
+  transitDocs,
+  userDocs,
+];
 
 export const swaggerDocument: OpenAPIV2.Document = {
   swagger: '2.0',

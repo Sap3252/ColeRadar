@@ -87,7 +87,8 @@ export const jsonResponse = (description: string, schema: OpenAPIV2.SchemaObject
   schema,
 });
 
-const errorResponse = (description: string): OpenAPIV2.ResponseObject => ({
+/** Respuesta de error con el cuerpo { error, details? }, para los casos que no cubre ERROR_RESPONSES. */
+export const errorResponse = (description: string): OpenAPIV2.ResponseObject => ({
   description,
   schema: definitionRef('ErrorResponse'),
 });
