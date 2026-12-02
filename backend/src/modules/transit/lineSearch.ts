@@ -5,7 +5,7 @@ import type { Line } from '@coleradar/shared';
 
 /** Palabras que la gente agrega al nombrar una línea y que no la identifican. */
 const FILLER_WORDS = new Set(['el', 'la', 'los', 'las', 'de', 'del', 'linea', 'lineas', 'colectivo', 'bondi']);
-const NUMBER = /^\d+$/;
+const DIGITS_ONLY = /^\d+$/;
 
 /** Minúsculas, sin tildes y separado en palabras. "146N" queda como "146 n", que coincide con "negro". */
 function toWords(text: string): string[] {
@@ -23,7 +23,7 @@ function toWords(text: string): string[] {
  * sea el principio de alguna ("rojo", "r" o "aero" para "115 AEROPUERTO").
  */
 function matchesWord(queryWord: string, nameWords: string[]): boolean {
-  return NUMBER.test(queryWord)
+  return DIGITS_ONLY.test(queryWord)
     ? nameWords.includes(queryWord)
     : nameWords.some((nameWord) => nameWord.startsWith(queryWord));
 }

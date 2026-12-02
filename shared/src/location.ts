@@ -9,6 +9,9 @@ export const ROSARIO_BOUNDS = {
   maxLng: -60.55,
 } as const
 
+/** Los horarios se muestran en hora de Rosario aunque el navegador o el servidor estén en otra zona. */
+export const ROSARIO_TIME_ZONE = 'America/Argentina/Buenos_Aires'
+
 const OUTSIDE_ROSARIO_MESSAGE = 'La ubicación debe estar dentro de Rosario'
 
 export const latitudeSchema = z.preprocess(
