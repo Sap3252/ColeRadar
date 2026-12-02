@@ -13,8 +13,13 @@ export function UserMenu() {
   const navigate = useNavigate()
   const [isSigningOut, setIsSigningOut] = useState(false)
 
-  // Mientras se verifica la sesión no se muestra nada, para no parpadear entre "Ingresar" y el usuario.
-  if (isLoading) return null
+  // Mientras se verifica la sesión se reserva el lugar del botón: así no parpadea entre "Ingresar" y
+  // el usuario, y no parece que falta el login cuando el backend tarda en despertar.
+  if (isLoading) {
+    return (
+      <div className="ml-1 h-7 w-20 animate-pulse rounded-md bg-muted" role="status" aria-label="Verificando la sesión" />
+    )
+  }
 
   if (!session) {
     return (
