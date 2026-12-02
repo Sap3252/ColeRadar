@@ -26,12 +26,13 @@ export const chatDocs: DocsSection = {
         tags: [TAG],
         summary: 'Hacerle una pregunta al asistente',
         description:
-          'El backend no guarda la conversación: cada respuesta trae el transcript completo, que se manda ' +
-          'sin cambios en el pedido siguiente. Para una pregunta nueva se manda message; si la respuesta ' +
+          'El backend no guarda la conversación: cada respuesta trae el transcript completo y su signature, ' +
+          'que se mandan sin cambios en el pedido siguiente. Un transcript con la firma de otro usuario o ' +
+          'modificado se rechaza con 400. Para una pregunta nueva se manda message; si la respuesta ' +
           'anterior fue tool_calls, el navegador ejecuta esas herramientas (consultan a la Municipalidad, ' +
           'que no les responde a los servidores) y manda toolResults. Se repite hasta reply.type answer, ' +
           `con un máximo de ${MAX_AGENT_STEPS} consultas al modelo por pregunta. Para la primera pregunta, ` +
-          'transcript es [].',
+          'transcript es [] y no lleva signature.',
         security: SESSION_REQUIRED,
         parameters: [jsonBodyParameter('ChatRequest')],
         responses: {
@@ -49,12 +50,16 @@ export const chatDocs: DocsSection = {
     ChatRequest: toSwaggerSchema(chatRequestSchema),
     ChatResponse: {
       type: 'object',
-      required: ['transcript', 'reply'],
+      required: ['transcript', 'signature', 'reply'],
       properties: {
         transcript: {
           type: 'array',
           items: { type: 'object' },
           description: 'Historial en el formato de la API de Anthropic, para mandar en el pedido siguiente',
+        },
+        signature: {
+          type: 'string',
+          description: 'Firma del transcript para el usuario logueado: va junto con él en el pedido siguiente',
         },
         reply: definitionRef('ChatReply'),
       },

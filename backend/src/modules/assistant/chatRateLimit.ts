@@ -9,7 +9,11 @@ const MAX_REQUESTS_PER_WINDOW = 120;
 
 const LIMIT_REACHED_MESSAGE = 'Le hiciste muchas consultas al asistente. Esperá un rato y probá de nuevo.';
 
-/** Por usuario y no por IP: el chat es solo para logueados, así que va después de requireAuth. */
+/**
+ * Por usuario y no por IP: el chat es solo para logueados, así que va después de requireAuth.
+ * Los contadores viven en la memoria del servidor (el MemoryStore por defecto): se reinician con cada
+ * deploy o reinicio de Render. Con una sola instancia alcanza; con varias, cada una contaría por su lado.
+ */
 export const chatRateLimit = rateLimit({
   windowMs: WINDOW_MS,
   limit: MAX_REQUESTS_PER_WINDOW,

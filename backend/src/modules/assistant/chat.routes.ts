@@ -7,7 +7,8 @@ import { chatRateLimit } from './chatRateLimit.js';
 // defecto: por eso esta ruta lee su propio cuerpo y se monta antes del express.json() general.
 const CHAT_BODY_LIMIT = '1mb';
 
-// Solo para usuarios logueados.
+// Solo para usuarios logueados. requireAuth va primero porque solo mira la cookie: así un pedido sin
+// sesión recibe el 401 sin que el servidor lea hasta 1 MB de cuerpo.
 export const chatRouter = Router();
 
-chatRouter.post('/', express.json({ limit: CHAT_BODY_LIMIT }), requireAuth, chatRateLimit, chat);
+chatRouter.post('/', requireAuth, express.json({ limit: CHAT_BODY_LIMIT }), chatRateLimit, chat);

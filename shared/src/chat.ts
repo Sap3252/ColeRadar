@@ -4,12 +4,15 @@ import { coordinatesSchema } from './location.js'
 
 // Contrato de POST /api/chat, el asistente (RF-14). El backend no guarda nada entre pedidos: el
 // navegador guarda el historial (transcript) que le devuelve cada respuesta y lo manda en el pedido
-// siguiente sin tocarlo, sumando solo una pregunta nueva o los resultados de sus herramientas.
+// siguiente sin tocarlo, sumando solo una pregunta nueva o los resultados de sus herramientas. Cada
+// respuesta trae también la firma (signature) del historial, que vuelve con él: así el backend solo
+// acepta conversaciones que armó él mismo, para ese mismo usuario.
 //
 // Ida y vuelta de una pregunta:
-// 1. { transcript, message } → el backend consulta a Claude y ejecuta las herramientas del backend.
+// 1. { transcript, signature, message } → el backend consulta a Claude y ejecuta sus herramientas.
+//    En la primera pregunta, transcript va vacío y sin firma.
 // 2. Si Claude pide una herramienta del navegador (BROWSER_TOOLS), responde reply.type 'tool_calls'.
-// 3. El navegador las ejecuta y manda { transcript, toolResults } con lo que devolvió cada una.
+// 3. El navegador las ejecuta y manda { transcript, signature, toolResults } con lo que devolvió cada una.
 // 4. Se repite hasta reply.type 'answer', con un máximo de MAX_AGENT_STEPS consultas a Claude.
 
 export const MAX_CHAT_MESSAGE_LENGTH = 500
@@ -18,6 +21,8 @@ export const MAX_CHAT_TRANSCRIPT_MESSAGES = 200
 /** Consultas a Claude por pregunta, contando las vueltas por herramientas. */
 export const MAX_AGENT_STEPS = 8
 const MAX_TOOL_RESULT_LENGTH = 20_000
+// Un HMAC-SHA256 en base64url ocupa 43 caracteres: el resto es margen.
+const MAX_SIGNATURE_LENGTH = 100
 
 export const chatMessageSchema = z
   .string()
@@ -46,6 +51,8 @@ export const chatRequestSchema = z
     transcript: z
       .array(transcriptMessageSchema)
       .max(MAX_CHAT_TRANSCRIPT_MESSAGES, 'La conversación es demasiado larga: empezá una nueva'),
+    /** La firma que vino con transcript en la respuesta anterior. Sin historial, no hace falta. */
+    signature: z.string().max(MAX_SIGNATURE_LENGTH).optional(),
     /** Pregunta nueva del usuario. */
     message: chatMessageSchema.optional(),
     /** Resultados de las herramientas del navegador que pidió la respuesta anterior. */
@@ -74,5 +81,7 @@ export type ChatReply = { type: 'answer'; text: string } | { type: 'tool_calls';
 export interface ChatResponse {
   /** El historial completo para mandar en el pedido siguiente. */
   transcript: ChatTranscriptMessage[]
+  /** La firma de transcript: va junto con él en el pedido siguiente. */
+  signature: string
   reply: ChatReply
 }

@@ -12,6 +12,7 @@ import { getAnthropicClient } from '../../config/anthropic.js';
 import { HttpError } from '../../utils/HttpError.js';
 import { buildContextNote, SYSTEM_PROMPT } from './chatPrompt.js';
 import { getBackendTool, TOOL_DEFINITIONS } from './chatTools.js';
+import { isTranscriptSigned, signTranscript } from './transcriptSignature.js';
 
 // El agente del asistente (RF-14): consulta a Claude con las herramientas, ejecuta las del backend y,
 // cuando Claude pide una del navegador, corta y se la devuelve al navegador (ver shared/chat.ts).
@@ -125,7 +126,7 @@ function closeAbandonedCalls(messages: MessageParam[]) {
 
 function toChatError(error: unknown): unknown {
   if (error instanceof HttpError) return error;
-  // Un historial alterado o mal armado: la API lo rechaza entero.
+  // La API rechazó la conversación entera: no se puede seguir, hay que empezar otra.
   if (error instanceof Anthropic.BadRequestError) {
     console.error('Anthropic rechazó la conversación:', error.message);
     return new HttpError(400, INVALID_CONVERSATION_MESSAGE);
@@ -185,13 +186,16 @@ const getAnswerText = (content: ContentBlock[]) =>
     .join('\n\n')
     .trim() || EMPTY_ANSWER_MESSAGE;
 
-const answer = (messages: MessageParam[], text: string): ChatResponse => ({
+/** Cómo terminó la vuelta del agente: el historial se firma después, en chat(). */
+type AgentResult = Omit<ChatResponse, 'signature'>;
+
+const answer = (messages: MessageParam[], text: string): AgentResult => ({
   transcript: messages,
   reply: { type: 'answer', text },
 });
 
 /** Consulta a Claude hasta que responde o pide herramientas del navegador. */
-async function runAgent(messages: MessageParam[]): Promise<ChatResponse> {
+async function runAgent(messages: MessageParam[]): Promise<AgentResult> {
   while (countStepsSinceQuestion(messages) < MAX_AGENT_STEPS) {
     const response = await askClaude(messages);
     // Una respuesta cortada puede traer un pedido de herramienta a medio armar: no se guarda ni se usa.
@@ -213,8 +217,12 @@ async function runAgent(messages: MessageParam[]): Promise<ChatResponse> {
   return answer(messages, TOO_MANY_STEPS_MESSAGE);
 }
 
-export async function chat({ transcript, message, toolResults, location }: ChatRequestInput): Promise<ChatResponse> {
-  // El contenido de cada mensaje lo valida la API de Anthropic: si llega alterado, responde 400.
+export async function chat(
+  { transcript, signature, message, toolResults, location }: ChatRequestInput,
+  userId: string,
+): Promise<ChatResponse> {
+  // Con la firma válida, el historial es el que armó este backend para este usuario.
+  if (!isTranscriptSigned(userId, transcript, signature)) throw new HttpError(400, INVALID_CONVERSATION_MESSAGE);
   const messages = [...transcript] as MessageParam[];
 
   if (message !== undefined) {
@@ -223,5 +231,6 @@ export async function chat({ transcript, message, toolResults, location }: ChatR
   } else {
     addBrowserToolResults(messages, toolResults ?? []);
   }
-  return runAgent(messages);
+  const result = await runAgent(messages);
+  return { ...result, signature: signTranscript(userId, result.transcript) };
 }
