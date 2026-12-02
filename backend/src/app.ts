@@ -8,6 +8,7 @@ import { docsRouter } from './docs/docs.routes.js';
 import { notFound } from './middlewares/notFound.js';
 import { requireTrustedOrigin } from './middlewares/requireTrustedOrigin.js';
 import { errorHandler } from './middlewares/errorHandler.js';
+import { chatRouter } from './modules/assistant/chat.routes.js';
 import { noticesRouter } from './modules/notices/notice.routes.js';
 import { noticeSuggestionsRouter } from './modules/noticeSuggestions/noticeSuggestion.routes.js';
 import { placesRouter } from './modules/places/place.routes.js';
@@ -24,6 +25,8 @@ app.all('/api/auth/*splat', toNodeHandler(auth));
 
 // Antes de leer el cuerpo: un pedido que cambia algo y viene de otra página se rechaza enseguida.
 app.use('/api', requireTrustedOrigin);
+// Antes de express.json(): el chat lee su cuerpo con un límite más grande (ver chat.routes).
+app.use('/api/chat', chatRouter);
 app.use(express.json());
 
 app.get('/api/health', (_req, res) => {

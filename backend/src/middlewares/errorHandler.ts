@@ -17,6 +17,11 @@ function isInvalidJsonError(err: unknown): boolean {
   return err instanceof SyntaxError && 'type' in err && err.type === 'entity.parse.failed';
 }
 
+/** express.json() marca así el cuerpo que supera su límite de tamaño. */
+function isTooLargeError(err: unknown): boolean {
+  return err instanceof Error && 'type' in err && err.type === 'entity.too.large';
+}
+
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof ZodErrorClass) {
     const body: ErrorResponse = { error: 'Datos inválidos', details: toValidationDetails(err) };
@@ -26,6 +31,11 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (isInvalidJsonError(err)) {
     const body: ErrorResponse = { error: 'El cuerpo del pedido no es un JSON válido' };
     res.status(400).json(body);
+    return;
+  }
+  if (isTooLargeError(err)) {
+    const body: ErrorResponse = { error: 'El pedido es demasiado grande' };
+    res.status(413).json(body);
     return;
   }
   if (err instanceof HttpError) {
