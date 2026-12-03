@@ -23,6 +23,7 @@ const SECTIONS: DocsSection[] = [
   noticeSuggestionDocs,
   placeDocs,
   transitDocs,
+  chatDocs,
   userDocs,
   sessionDocs,
   uploadDocs,
