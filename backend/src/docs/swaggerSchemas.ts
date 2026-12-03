@@ -29,6 +29,22 @@ function isDateSchema(schema: z.core.$ZodType): boolean {
   return false;
 }
 
+type JsonSchema = Record<string, unknown>;
+
+/**
+ * Zod describe un campo que acepta null como anyOf [el tipo, { type: 'null' }], pero Swagger 2.0 no tiene
+ * el tipo null: se deja solo el tipo y se marca con x-nullable, la extensión que entiende Swagger UI.
+ */
+function toXNullable(converted: JsonSchema) {
+  const options = converted.anyOf;
+  if (!Array.isArray(options)) return;
+  const nonNullOptions = (options as JsonSchema[]).filter(({ type }) => type !== 'null');
+  if (nonNullOptions.length !== 1 || nonNullOptions.length === options.length) return;
+
+  delete converted.anyOf;
+  Object.assign(converted, nonNullOptions[0], { 'x-nullable': true });
+}
+
 /** Esquema Zod de lo que se recibe → modelo de Swagger 2.0 (JSON Schema draft 4). */
 export function toSwaggerSchema(schema: z.ZodType): OpenAPIV2.SchemaObject {
   const { $schema: _draft, ...jsonSchema } = z.toJSONSchema(schema, {
@@ -38,6 +54,7 @@ export function toSwaggerSchema(schema: z.ZodType): OpenAPIV2.SchemaObject {
     unrepresentable: 'any',
     override: ({ zodSchema, jsonSchema: converted }) => {
       if (isDateSchema(zodSchema)) Object.assign(converted, DATE_TIME_SCHEMA);
+      if (zodSchema instanceof z.core.$ZodNullable) toXNullable(converted);
       // .int() de Zod agrega como tope el mayor entero seguro (9007199254740991): no es un límite nuestro.
       if (converted.maximum === Number.MAX_SAFE_INTEGER) delete converted.maximum;
       if (converted.minimum === Number.MIN_SAFE_INTEGER) delete converted.minimum;

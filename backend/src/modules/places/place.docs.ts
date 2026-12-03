@@ -65,7 +65,9 @@ export const placeDocs: DocsSection = {
       patch: {
         tags: [TAG],
         summary: 'Editar un lugar',
-        description: 'Se mandan solo los campos que cambian.',
+        description:
+          'Se mandan solo los campos que cambian. imageUrl null quita la imagen. Si la imagen reemplazada o ' +
+          'quitada está en nuestro bucket de R2, se borra.',
         security: ADMIN_ONLY.security,
         parameters: [PLACE_ID, jsonBodyParameter('PlaceChanges')],
         responses: {
@@ -81,7 +83,8 @@ export const placeDocs: DocsSection = {
         summary: 'Dar de baja un lugar',
         description:
           'Por defecto es una baja lógica: el lugar queda guardado con active=false y deja de verse. Con ' +
-          'hard=true se borra de la base (baja física), también si ya estaba dado de baja.',
+          'hard=true se borra de la base (baja física), también si ya estaba dado de baja, junto con su ' +
+          'imagen de R2.',
         security: ADMIN_ONLY.security,
         parameters: [PLACE_ID, ...toQueryParameters(deletePlaceQuerySchema)],
         responses: { 204: { description: 'Lugar dado de baja' }, ...ADMIN_ONLY.responses, 404: PLACE_NOT_FOUND },
