@@ -1,10 +1,10 @@
 import { IMAGE_FIELD_NAME, MAX_IMAGE_MEGABYTES } from '@coleradar/shared';
 import {
   ADMIN_ONLY,
+  definitionRef,
   ERROR_RESPONSES,
   errorResponse,
   jsonResponse,
-  definitionRef,
   type DocsSection,
 } from '../../docs/swaggerSchemas.js';
 

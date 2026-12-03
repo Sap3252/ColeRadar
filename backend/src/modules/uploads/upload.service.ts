@@ -4,7 +4,7 @@ import type { UploadedImage } from '@coleradar/shared';
 import { env } from '../../config/env.js';
 import { getR2Storage } from '../../config/r2.js';
 import { HttpError } from '../../utils/HttpError.js';
-import { detectImageFormat } from './imageType.js';
+import { detectImageFormat } from './imageFormat.js';
 
 // Servicio genérico de imágenes en Cloudflare R2 (RF-19): sube un archivo y devuelve su dirección
 // pública, y borra una imagen a partir de esa dirección. No sabe de lugares: el módulo que guarda la
@@ -14,7 +14,8 @@ import { detectImageFormat } from './imageType.js';
 const IMAGES_FOLDER = 'images';
 
 // Cada imagen tiene un nombre nuevo y nunca se reemplaza, así que el navegador la puede guardar un año.
-const IMMUTABLE_CACHE_CONTROL = 'public, max-age=31536000, immutable';
+const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60;
+const IMMUTABLE_CACHE_CONTROL = `public, max-age=${ONE_YEAR_SECONDS}, immutable`;
 
 const INVALID_FORMAT_MESSAGE = 'La imagen tiene que ser JPG, PNG o WebP';
 
@@ -38,9 +39,11 @@ export async function uploadImage(file: Buffer): Promise<UploadedImage> {
 
 /** Nombre de la imagen dentro del bucket, o undefined si la dirección no es de nuestro bucket. */
 function findOwnImageKey(url: string): string | undefined {
-  const prefix = `${env.R2_PUBLIC_URL}/${IMAGES_FOLDER}/`;
-  if (!env.R2_PUBLIC_URL || !url.startsWith(prefix)) return undefined;
-  return url.slice(env.R2_PUBLIC_URL.length + 1);
+  if (!env.R2_PUBLIC_URL) return undefined;
+
+  const bucketPrefix = `${env.R2_PUBLIC_URL}/`;
+  if (!url.startsWith(`${bucketPrefix}${IMAGES_FOLDER}/`)) return undefined;
+  return url.slice(bucketPrefix.length);
 }
 
 /**

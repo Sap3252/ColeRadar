@@ -4,7 +4,7 @@ import multer, { MulterError } from 'multer';
 import { HttpError } from '../../utils/HttpError.js';
 
 // La imagen llega como multipart/form-data, que express.json() no lee: multer la deja en req.file. Se
-// guarda en memoria (no en disco, que en Render se borra) porque pesa como mucho 2 MB y va directo a R2.
+// guarda en memoria y no en disco (que en Render se borra): es chica, por MAX_IMAGE_BYTES, y va directo a R2.
 
 const parseImageField = multer({
   storage: multer.memoryStorage(),
