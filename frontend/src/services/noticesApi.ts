@@ -1,6 +1,7 @@
 import type {
   CreateNoticeInput,
   Notice,
+  NoticeLocation,
   PaginatedResponse,
   UpdateNoticeInput,
 } from '@coleradar/shared'
@@ -15,8 +16,11 @@ export interface ListNoticesParams {
   current?: boolean
 }
 
-/** Cambios de un aviso. endsAt en null le quita la fecha de fin. */
-export type NoticeChanges = Omit<UpdateNoticeInput, 'endsAt'> & { endsAt?: Date | null }
+/** Cambios de un aviso. endsAt en null le quita la fecha de fin, y location en null, la ubicación. */
+export type NoticeChanges = Omit<UpdateNoticeInput, 'endsAt' | 'location'> & {
+  endsAt?: Date | null
+  location?: NoticeLocation | null
+}
 
 interface UpdateNoticeArgs {
   id: string

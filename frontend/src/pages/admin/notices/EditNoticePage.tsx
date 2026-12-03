@@ -26,8 +26,10 @@ export function EditNoticePage() {
     if (!id || !notice) return <LoadError message="No pudimos cargar el aviso." onRetry={refetch} />
 
     const handleSubmit = async (values: NoticeFormOutput) => {
-      // Si se borró la fecha de fin, null le indica a la API que la quite (sin el campo, no la toca).
-      await updateNotice({ id, changes: { ...values, endsAt: values.endsAt ?? null } }).unwrap()
+      // Si se borró la fecha de fin o la ubicación, null le indica a la API que la quite (sin el campo,
+      // no la toca).
+      const changes = { ...values, endsAt: values.endsAt ?? null, location: values.location ?? null }
+      await updateNotice({ id, changes }).unwrap()
       toast.success('Cambios guardados')
       navigate(PATHS.adminNotices)
     }

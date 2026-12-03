@@ -1,7 +1,7 @@
 import { NOTICE_TYPES } from '@coleradar/shared'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { FormErrorAlert } from '@/components/feedback/FormErrorAlert'
 import { SubmitButton } from '@/components/forms/SubmitButton'
 import { TextField } from '@/components/forms/TextField'
@@ -10,6 +10,7 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { getApiErrorMessage } from '@/services/apiErrors'
 import { NOTICE_TYPE_LABELS, PRIORITY_OPTIONS } from './noticeLabels'
+import { NoticeLocationField } from './NoticeLocationField'
 import {
   EMPTY_NOTICE_FORM,
   noticeFormSchema,
@@ -20,16 +21,24 @@ import {
 interface NoticeFormProps {
   defaultValues?: NoticeFormValues
   submitLabel: string
+  /** Lugar que nombra el desvío del Ente, si el aviso sale de una sugerencia (ver NoticeLocationField). */
+  placeHint?: string
   /** Guarda el aviso; si la API responde con error, el formulario lo muestra. */
   onSubmit: (values: NoticeFormOutput) => Promise<void>
 }
 
 const LINES_HELP = 'Separadas por coma, tal como las publica la Municipalidad.'
 
-export function NoticeForm({ defaultValues = EMPTY_NOTICE_FORM, submitLabel, onSubmit }: NoticeFormProps) {
+export function NoticeForm({
+  defaultValues = EMPTY_NOTICE_FORM,
+  submitLabel,
+  placeHint,
+  onSubmit,
+}: NoticeFormProps) {
   const [serverError, setServerError] = useState<string | null>(null)
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<NoticeFormValues, unknown, NoticeFormOutput>({
@@ -128,6 +137,18 @@ export function NoticeForm({ defaultValues = EMPTY_NOTICE_FORM, submitLabel, onS
             error={errors.endsAt}
           />
         </div>
+        <Controller
+          name="location"
+          control={control}
+          render={({ field, fieldState }) => (
+            <NoticeLocationField
+              value={field.value}
+              onChange={field.onChange}
+              placeHint={placeHint}
+              error={fieldState.error}
+            />
+          )}
+        />
         <SubmitButton isSubmitting={isSubmitting}>{submitLabel}</SubmitButton>
       </FieldGroup>
     </form>
