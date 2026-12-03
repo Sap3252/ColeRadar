@@ -53,6 +53,49 @@ export const authDocs: DocsSection = {
         },
       },
     },
+    '/auth/sign-in/social': {
+      post: {
+        tags: [TAG],
+        summary: 'Iniciar sesión con Google',
+        description:
+          'Primer paso de "Continuar con Google" (RF-15). Devuelve la dirección de Google a la que hay que ' +
+          'mandar al usuario y deja una cookie temporal (better-auth.state) para reconocer la vuelta. Al ' +
+          'terminar, Google vuelve a GET /auth/callback/google. Quien entra por primera vez queda registrado ' +
+          'con rol user.',
+        parameters: [jsonBodyParameter('SocialSignInInput')],
+        responses: {
+          200: jsonResponse('Dirección de Google para iniciar sesión', definitionRef('SocialSignInResult')),
+          400: authErrorResponse('Falta provider (VALIDATION_ERROR)'),
+          403: authErrorResponse('callbackURL o errorCallbackURL no son del frontend (INVALID_CALLBACK_URL)'),
+          404: authErrorResponse('El proveedor no existe o faltan las credenciales de Google (PROVIDER_NOT_FOUND)'),
+        },
+      },
+    },
+    '/auth/callback/google': {
+      get: {
+        tags: [TAG],
+        summary: 'Vuelta desde Google',
+        description:
+          'No se llama a mano: es la URI de redireccionamiento cargada en el cliente OAuth de Google ' +
+          '(<BETTER_AUTH_URL>/api/auth/callback/google). Better Auth comprueba state con la cookie ' +
+          'better-auth.state, cambia code por los datos de la cuenta, crea el usuario si no existía, inicia ' +
+          `sesión y redirige. ${SESSION_COOKIE_NOTE}`,
+        parameters: [
+          { name: 'code', in: 'query', type: 'string', description: 'Código que manda Google si el usuario aceptó' },
+          { name: 'state', in: 'query', type: 'string', description: 'El mismo que se generó en /auth/sign-in/social' },
+          { name: 'error', in: 'query', type: 'string', description: 'Lo manda Google si el usuario canceló (access_denied)' },
+        ],
+        responses: {
+          302: {
+            description:
+              'Redirige a callbackURL con la sesión iniciada; si algo falla, a errorCallbackURL con ?error=<código>. ' +
+              'Si state no coincide (por ejemplo, se abrió el enlace en otro navegador), a /api/auth/error?error=state_mismatch ' +
+              'o state_not_found.',
+            headers: { Location: { type: 'string', description: 'A dónde vuelve el navegador' } },
+          },
+        },
+      },
+    },
     '/auth/sign-out': {
       post: {
         tags: [TAG],
@@ -95,6 +138,31 @@ export const authDocs: DocsSection = {
         email: { type: 'string', format: 'email' },
         password: { type: 'string', format: 'password' },
         rememberMe: { type: 'boolean', default: true, description: 'false: la sesión termina al cerrar el navegador' },
+      },
+    },
+    SocialSignInInput: {
+      type: 'object',
+      required: ['provider'],
+      properties: {
+        provider: { type: 'string', enum: ['google'] },
+        callbackURL: {
+          type: 'string',
+          description: 'A dónde vuelve el navegador con la sesión iniciada. Tiene que ser del frontend.',
+          example: 'http://localhost:5173/',
+        },
+        errorCallbackURL: {
+          type: 'string',
+          description: 'A dónde vuelve si algo falla, con ?error=<código>. Tiene que ser del frontend.',
+          example: 'http://localhost:5173/ingresar',
+        },
+      },
+    },
+    SocialSignInResult: {
+      type: 'object',
+      required: ['url', 'redirect'],
+      properties: {
+        url: { type: 'string', format: 'uri', description: 'Página de Google para elegir la cuenta' },
+        redirect: { type: 'boolean', example: true, description: 'Siempre true: el navegador tiene que ir a url' },
       },
     },
     AuthUser: {
