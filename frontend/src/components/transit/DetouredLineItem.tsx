@@ -1,8 +1,7 @@
 import type { PossibleDetour } from '@coleradar/shared'
 import { TriangleAlert } from 'lucide-react'
+import { formatTime } from '@/components/planner/tripFormat'
 import { LineBadge } from './LineBadge'
-
-const timeFormatter = new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 
 interface DetouredLineItemProps {
   detour: PossibleDetour
@@ -24,7 +23,7 @@ export function DetouredLineItem({ detour, color }: DetouredLineItemProps) {
         </p>
         <p className="text-sm text-muted-foreground">
           Varios usuarios avisaron que no pasó por esta parada. Ocultamos sus arribos hasta las{' '}
-          {timeFormatter.format(new Date(detour.until))}.
+          {formatTime(detour.until)}.
         </p>
       </div>
     </li>

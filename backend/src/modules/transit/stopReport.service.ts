@@ -26,18 +26,19 @@ async function ensureLineStopsHere(stopId: string, line: string) {
   if (!stop.lines.includes(line)) throw new HttpError(400, `La línea ${line} no pasa por esta parada`);
 }
 
+/** Votos de esa línea en esa parada dentro de la ventana de 15 minutos. */
+const recentVotesFilter = (stopId: string, line: string) => ({ stopId, line, createdAt: { $gt: voteWindowStart() } });
+
 async function ensureFirstVoteInWindow({ stopId, line, userId }: StopVote) {
-  const recentVote = await StopReportModel.exists({ stopId, line, userId, createdAt: { $gt: voteWindowStart() } });
-  if (recentVote) {
-    throw new HttpError(
-      409,
-      `Ya avisaste si pasó el ${line} en esta parada. Podés volver a votar dentro de ${VOTE_WINDOW_MINUTES} minutos.`,
-    );
-  }
+  const recentVote = await StopReportModel.exists({ ...recentVotesFilter(stopId, line), userId });
+  if (!recentVote) return;
+
+  const waitMessage = `Podés volver a votar dentro de ${VOTE_WINDOW_MINUTES} minutos.`;
+  throw new HttpError(409, `Ya avisaste si pasó el ${line} en esta parada. ${waitMessage}`);
 }
 
 async function countRecentVotes(stopId: string, line: string) {
-  const votes = await StopReportModel.find({ stopId, line, createdAt: { $gt: voteWindowStart() } }, { passed: 1 }).lean();
+  const votes = await StopReportModel.find(recentVotesFilter(stopId, line), { passed: 1 }).lean();
   const notPassed = votes.filter(({ passed }) => !passed).length;
   return { passed: votes.length - notPassed, notPassed };
 }
@@ -76,6 +77,7 @@ export async function reportStopPassage(vote: StopVote): Promise<PossibleDetour[
 
 /** Líneas de la parada marcadas como posible desvío; el navegador las cruza con los arribos. */
 export async function listPossibleDetours(stopId: string): Promise<PossibleDetour[]> {
+  // Solo para responder 404 si la parada no existe; sale de la caché, no consulta la Municipalidad.
   await transitService.getStop(stopId);
   return listActiveDetoursOfStop(stopId);
 }

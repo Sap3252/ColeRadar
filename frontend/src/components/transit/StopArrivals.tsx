@@ -1,4 +1,4 @@
-import type { Arrival, Line } from '@coleradar/shared'
+import type { Arrival, Line, PossibleDetour } from '@coleradar/shared'
 import { ChevronRight, RotateCw } from 'lucide-react'
 import { Link } from 'react-router'
 import { LoadError } from '@/components/feedback/LoadError'
@@ -38,23 +38,29 @@ function describeDelay({ source, delaySeconds }: Arrival): string | null {
   return `${minutes} min ${delaySeconds > 0 ? 'atrasado' : 'adelantado'}`
 }
 
-interface ArrivalItemProps {
+/** Las líneas marcadas como posible desvío (RF-20) se muestran aparte, sin sus arribos. */
+function withoutDetouredLines(arrivals: Arrival[], possibleDetours: PossibleDetour[]): Arrival[] {
+  const detouredLines = new Set(possibleDetours.map(({ line }) => line))
+  return arrivals.filter(({ line }) => !detouredLines.has(line))
+}
+
+interface ArrivalRowProps {
   arrival: Arrival
   /** La línea del listado (con su id y su color); si no figura, el arribo no lleva a ningún lado. */
   line?: Line
   stopId: string
+}
+
+interface ArrivalItemProps extends ArrivalRowProps {
   /** Solo los logueados pueden avisar si pasó el colectivo (RF-20). */
   canReportPassage: boolean
 }
 
 const ARRIVAL_ROW_CLASSES = 'flex items-center gap-3 p-4'
 
-function ArrivalItem({ arrival, line, stopId, canReportPassage }: ArrivalItemProps) {
+function ArrivalRow({ arrival, line, stopId }: ArrivalRowProps) {
   const delay = describeDelay(arrival)
   const isRealtime = arrival.source === 'realtime'
-  // Recién a 0 minutos tiene sentido preguntar si pasó: antes todavía no llegó.
-  const passageQuestion =
-    canReportPassage && arrival.minutes === 0 ? <PassageQuestion stopId={stopId} line={arrival.line} /> : null
 
   const content = (
     <>
@@ -72,28 +78,29 @@ function ArrivalItem({ arrival, line, stopId, canReportPassage }: ArrivalItemPro
     </>
   )
 
-  if (!line) {
-    return (
-      <li>
-        <div className={ARRIVAL_ROW_CLASSES}>{content}</div>
-        {passageQuestion}
-      </li>
-    )
-  }
+  if (!line) return <div className={ARRIVAL_ROW_CLASSES}>{content}</div>
 
-  // Al tocar el arribo se ve el recorrido de esa línea, en el sentido que pasa por esta parada. La
-  // pregunta va fuera del enlace: un botón no puede ir dentro de otro elemento que se toca.
+  // Al tocar el arribo se ve el recorrido de esa línea, en el sentido que pasa por esta parada.
+  return (
+    <Link
+      to={getLinePath(line.id, stopId)}
+      aria-label={`${arrival.line}, ${describeWait(arrival.minutes).toLowerCase()}. Ver su recorrido`}
+      className={`${ARRIVAL_ROW_CLASSES} transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none`}
+    >
+      {content}
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+    </Link>
+  )
+}
+
+function ArrivalItem({ canReportPassage, ...row }: ArrivalItemProps) {
+  // Recién a 0 minutos tiene sentido preguntar si pasó: antes todavía no llegó. La pregunta va fuera de
+  // la fila porque la fila es un enlace, y un botón no puede ir dentro de otro elemento que se toca.
+  const canAskPassage = canReportPassage && row.arrival.minutes === 0
   return (
     <li>
-      <Link
-        to={getLinePath(line.id, stopId)}
-        aria-label={`${arrival.line}, ${describeWait(arrival.minutes).toLowerCase()}. Ver su recorrido`}
-        className={`${ARRIVAL_ROW_CLASSES} transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none`}
-      >
-        {content}
-        <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-      </Link>
-      {passageQuestion}
+      <ArrivalRow {...row} />
+      {canAskPassage && <PassageQuestion stopId={row.stopId} line={row.arrival.line} />}
     </li>
   )
 }
@@ -110,8 +117,7 @@ export function StopArrivals({ stopId }: { stopId: string }) {
     if (isLoading) return <LoadingIndicator message="Consultando los próximos colectivos…" />
     if (error || !data) return <LoadError message={getApiErrorMessage(error)} onRetry={refetch} />
 
-    const detouredLines = new Set(possibleDetours.map(({ line }) => line))
-    const arrivals = data.filter(({ line }) => !detouredLines.has(line))
+    const arrivals = withoutDetouredLines(data, possibleDetours)
     if (arrivals.length === 0 && possibleDetours.length === 0) {
       return <p className="text-sm text-muted-foreground">No hay colectivos en camino a esta parada por ahora.</p>
     }

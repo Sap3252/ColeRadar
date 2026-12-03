@@ -3,13 +3,12 @@ import { ExternalLink, Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import { LoadError } from '@/components/feedback/LoadError'
 import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
+import { formatTime } from '@/components/planner/tripFormat'
 import { LineBadge } from '@/components/transit/LineBadge'
 import { Button } from '@/components/ui/button'
 import { useLineByName } from '@/hooks/useLineByName'
 import { getStopPath, PATHS } from '@/routes/paths'
 import { useListAllPossibleDetoursQuery } from '@/services/transitApi'
-
-const timeFormatter = new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 
 function PossibleDetourItem({ detour, color }: { detour: AdminPossibleDetour; color?: string }) {
   return (
@@ -20,7 +19,7 @@ function PossibleDetourItem({ detour, color }: { detour: AdminPossibleDetour; co
           <p className="font-medium">
             {detour.stop.name} <span className="font-normal text-muted-foreground">· parada {detour.stop.id}</span>
           </p>
-          <p className="text-muted-foreground">Marcada hasta las {timeFormatter.format(new Date(detour.until))}</p>
+          <p className="text-muted-foreground">Marcada hasta las {formatTime(detour.until)}</p>
         </div>
       </div>
       <div className="flex gap-2">
