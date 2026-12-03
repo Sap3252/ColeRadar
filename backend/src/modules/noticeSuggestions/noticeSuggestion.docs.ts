@@ -87,7 +87,7 @@ export const noticeSuggestionDocs: DocsSection = {
     NoticeSuggestionStatusChange: toSwaggerSchema(updateNoticeSuggestionSchema),
     NoticeSuggestion: {
       type: 'object',
-      required: ['id', 'source', 'sourceUrl', 'title', 'type', 'description', 'affectedLines', 'startsAt', 'endsAt', 'priority', 'status'],
+      required: ['id', 'source', 'sourceUrl', 'title', 'type', 'description', 'affectedLines', 'startsAt', 'endsAt', 'priority', 'place', 'status'],
       properties: {
         id: { type: 'string' },
         source: {
@@ -108,6 +108,12 @@ export const noticeSuggestionDocs: DocsSection = {
           description: 'null cuando el Ente no dice hasta cuándo ("hasta finalización")',
         },
         priority: { type: 'integer', minimum: MIN_PRIORITY, maximum: MAX_PRIORITY },
+        place: {
+          type: 'string',
+          'x-nullable': true,
+          example: 'Santiago 700',
+          description: 'Dónde está el problema, para el buscador de direcciones; null si el Ente no lo dice',
+        },
         status: { type: 'string', enum: [...NOTICE_SUGGESTION_STATUSES] },
       },
     },

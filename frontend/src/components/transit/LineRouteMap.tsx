@@ -1,4 +1,4 @@
-import type { Coordinates, LineRouteLeg, RouteStop } from '@coleradar/shared'
+import type { Coordinates, LineRouteLeg, Notice, RouteStop } from '@coleradar/shared'
 import { divIcon, type LatLngTuple } from 'leaflet'
 import { BusFront } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -7,6 +7,7 @@ import { CircleMarker, Marker, Polyline, Popup, Tooltip } from 'react-leaflet'
 import { Link } from 'react-router'
 import { BaseMap } from '@/components/map/BaseMap'
 import { FitToPoints } from '@/components/map/FitToPoints'
+import { NoticeMarker } from '@/components/notices/NoticeMarker'
 import { getStopPath } from '@/routes/paths'
 
 // Chicas, para que se vea la línea del recorrido entre una parada y la siguiente.
@@ -48,6 +49,8 @@ interface LineRouteMapProps {
   /** La parada desde la que se llegó: se dibuja más grande y con su nombre. */
   highlightedStopId: string | null
   bus: EstimatedBus | null
+  /** Avisos vigentes de la línea: los que tienen ubicación se marcan donde está el problema. */
+  notices: Notice[]
 }
 
 /** Tramo entre el colectivo y la parada, con la clave de qué colectivo y qué parada son. */
@@ -66,7 +69,7 @@ function StopPopup({ stop }: { stop: RouteStop }) {
 }
 
 /** Recorrido de un sentido de la línea con sus paradas; al tocar una se puede ir a sus arribos. */
-export function LineRouteMap({ leg, highlightedStopId, bus }: LineRouteMapProps) {
+export function LineRouteMap({ leg, highlightedStopId, bus, notices }: LineRouteMapProps) {
   const path = useMemo(() => leg.path.map(toLatLng), [leg])
   const highlightedStop = leg.stops.find(({ id }) => id === highlightedStopId)
   const busLineName = bus?.lineName
@@ -107,6 +110,9 @@ export function LineRouteMap({ leg, highlightedStopId, bus }: LineRouteMapProps)
           </Tooltip>
           <StopPopup stop={highlightedStop} />
         </CircleMarker>
+      )}
+      {notices.map(
+        ({ id, title, location }) => location && <NoticeMarker key={id} location={location} title={title} />,
       )}
       {bus && busIcon && (
         <Marker position={toLatLng(bus.location)} icon={busIcon} title={`Posición aproximada del ${bus.lineName}`} />

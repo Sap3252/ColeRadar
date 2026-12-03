@@ -1,4 +1,11 @@
-import { createNoticeSchema, MAX_PRIORITY, MIN_PRIORITY, NOTICE_TYPES, updateNoticeSchema } from '@coleradar/shared';
+import {
+  createNoticeSchema,
+  MAX_PRIORITY,
+  MIN_PRIORITY,
+  noticeLocationSchema,
+  NOTICE_TYPES,
+  updateNoticeSchema,
+} from '@coleradar/shared';
 import {
   ADMIN_ONLY,
   definitionRef,
@@ -92,6 +99,10 @@ export const noticeDocs: DocsSection = {
         startsAt: { type: 'string', format: 'date-time' },
         endsAt: { type: 'string', format: 'date-time', description: 'No viene si el aviso no tiene fecha de fin' },
         priority: { type: 'integer', minimum: MIN_PRIORITY, maximum: MAX_PRIORITY, description: `${MAX_PRIORITY} es la más alta` },
+        location: {
+          ...toSwaggerSchema(noticeLocationSchema),
+          description: 'Dónde está el problema; se marca en el mapa de cada línea afectada. No viene si no tiene',
+        },
         active: { type: 'boolean', description: 'false si se dio de baja (baja lógica)' },
         createdBy: { type: 'string', description: 'Id del admin que lo publicó' },
         createdAt: { type: 'string', format: 'date-time' },

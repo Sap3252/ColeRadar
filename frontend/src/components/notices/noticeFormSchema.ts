@@ -1,4 +1,10 @@
-import { createNoticeSchema, type Notice, type NoticeSuggestion } from '@coleradar/shared'
+import {
+  createNoticeSchema,
+  type GeocodedLocation,
+  type Notice,
+  type NoticeLocation,
+  type NoticeSuggestion,
+} from '@coleradar/shared'
 import { z } from 'zod'
 
 const MINUTE_MS = 60 * 1000
@@ -33,6 +39,9 @@ export const noticeFormSchema = z
     startsAt: z.string(),
     endsAt: z.string(),
     priority: z.string(),
+    // La elige el buscador de direcciones, no se escribe: ya llega con su forma final o en null, y la
+    // valida el esquema compartido de abajo.
+    location: z.custom<NoticeLocation | null>(),
   })
   // unknown: el esquema compartido acepta cualquier entrada (él convierte fechas y números) y
   // TypeScript solo deja encadenarlo si este paso no promete un tipo más específico.
@@ -50,10 +59,17 @@ export const EMPTY_NOTICE_FORM: NoticeFormValues = {
   startsAt: '',
   endsAt: '',
   priority: '3',
+  location: null,
 }
 
-/** Borrador que armó el LLM con un desvío del Ente: el admin lo revisa antes de publicarlo. */
-export function toNoticeFormValuesFromSuggestion(suggestion: NoticeSuggestion): NoticeFormValues {
+/**
+ * Borrador que armó el LLM con un desvío del Ente: el admin lo revisa antes de publicarlo. place es
+ * el lugar del desvío ya ubicado por el buscador de direcciones, si lo encontró.
+ */
+export function toNoticeFormValuesFromSuggestion(
+  suggestion: NoticeSuggestion,
+  place: GeocodedLocation | undefined,
+): NoticeFormValues {
   return {
     title: suggestion.title,
     description: suggestion.description,
@@ -62,6 +78,7 @@ export function toNoticeFormValuesFromSuggestion(suggestion: NoticeSuggestion): 
     startsAt: toDateTimeLocal(suggestion.startsAt),
     endsAt: suggestion.endsAt ? toDateTimeLocal(suggestion.endsAt) : '',
     priority: String(suggestion.priority),
+    location: place ? { address: place.name, ...place.location } : null,
   }
 }
 
@@ -74,5 +91,6 @@ export function toNoticeFormValues(notice: Notice): NoticeFormValues {
     startsAt: toDateTimeLocal(notice.startsAt),
     endsAt: notice.endsAt ? toDateTimeLocal(notice.endsAt) : '',
     priority: String(notice.priority),
+    location: notice.location ?? null,
   }
 }

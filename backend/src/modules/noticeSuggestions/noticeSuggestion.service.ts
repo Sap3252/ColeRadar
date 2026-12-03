@@ -42,6 +42,7 @@ function toNoticeSuggestion(suggestion: NoticeSuggestionDocument): NoticeSuggest
     startsAt: suggestion.startsAt.toISOString(),
     endsAt: suggestion.endsAt?.toISOString() ?? null,
     priority: suggestion.priority,
+    place: suggestion.place ?? null,
     status: suggestion.status,
   };
 }

@@ -3,6 +3,7 @@ import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import {
   MAX_PRIORITY,
   MIN_PRIORITY,
+  NOTICE_ADDRESS_MAX_LENGTH,
   NOTICE_DESCRIPTION_MAX_LENGTH,
   NOTICE_TITLE_MAX_LENGTH,
   NOTICE_TYPES,
@@ -31,7 +32,8 @@ Campos:
 - affectedLines: las líneas afectadas, escritas exactamente como en la lista de líneas que te paso. El texto las escribe a mano: "102R" es "102 ROJO", "101N" es "101 NEGRO", "146 R/N" son "146 ROJO" y "146 NEGRO". Si una línea no está en la lista, dejala afuera.
 - startDay y startMonth: día y mes (1 a 12) de inicio. Ignorá el día de la semana, que a veces está mal. Si falta el mes de inicio ("del 20 al 2 de febrero"), es el mes anterior al de fin.
 - endDay y endMonth: día y mes de fin. Los dos null si no hay fecha de fin ("hasta finalización", "a partir del", "hasta la reparación"). Si dice solo el mes ("al noviembre"), endDay null y endMonth ese mes. Si es un solo día, el fin es ese mismo día.
-- priority: de 1 a 5. 5: sin servicio o muchas líneas afectadas; 4: desvío de varias líneas o de una calle principal; 3: desvío común de una o dos líneas; 2: cambio menor; 1: solo una parada.`;
+- priority: de 1 a 5. 5: sin servicio o muchas líneas afectadas; 4: desvío de varias líneas o de una calle principal; 3: desvío común de una o dos líneas; 2: cambio menor; 1: solo una parada.
+- place: dónde está el problema que causa el desvío (la obra, el corte, el hundimiento), no el recorrido alternativo. Escribilo para buscarlo en un mapa de Rosario: calle y altura ("Santiago 700", sin "al") o esquina ("Santiago y Córdoba"), sin la palabra "calle". null si el texto no nombra un lugar concreto o si es un evento sin calle (un paro, un refuerzo).`;
 
 const llmDraftSchema = z.object({
   title: z.string(),
@@ -43,6 +45,7 @@ const llmDraftSchema = z.object({
   endDay: z.number().int().nullable(),
   endMonth: z.number().int().nullable(),
   priority: z.number().int(),
+  place: z.string().nullable(),
 });
 
 // La salida estructurada garantiza la forma, no los rangos: se controlan después.
@@ -64,6 +67,7 @@ export interface NoticeDraft {
   startsAt: Date;
   endsAt: Date | null;
   priority: number;
+  place: string | null;
 }
 
 export interface DraftSource {
@@ -82,6 +86,12 @@ function truncate(text: string, maxLength: number): string {
 function withSource(description: string, sourceUrl: string): string {
   const source = `\n\nFuente: ${sourceUrl}`;
   return `${truncate(description.trim(), NOTICE_DESCRIPTION_MAX_LENGTH - source.length)}${source}`;
+}
+
+/** Un lugar vacío cuenta como que no hay; uno muy largo no es una dirección. */
+function toPlace(place: string | null): string | null {
+  const trimmed = place?.trim();
+  return trimmed ? truncate(trimmed, NOTICE_ADDRESS_MAX_LENGTH) : null;
 }
 
 /** Una clave inválida o sin permisos falla igual en todos los desvíos: se corta la búsqueda entera. */
@@ -144,5 +154,6 @@ export async function draftNotice(
     startsAt,
     endsAt,
     priority: draft.priority,
+    place: toPlace(draft.place),
   };
 }

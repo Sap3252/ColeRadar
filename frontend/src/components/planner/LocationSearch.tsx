@@ -15,14 +15,23 @@ interface LocationSearchProps {
   placeholder: string
   value: TripEndpoint | null
   onChange: (endpoint: TripEndpoint | null) => void
+  /** Texto con el que arranca el buscador, por ejemplo una dirección que hay que confirmar. */
+  initialText?: string
   /** Otras formas de elegir el punto, como "Usar mi ubicación". */
   children?: ReactNode
 }
 
 /** Elige un origen o destino buscando entre nuestros lugares y las direcciones de Rosario. */
-export function LocationSearch({ label, placeholder, value, onChange, children }: LocationSearchProps) {
+export function LocationSearch({
+  label,
+  placeholder,
+  value,
+  onChange,
+  initialText = '',
+  children,
+}: LocationSearchProps) {
   const inputId = useId()
-  const [text, setText] = useState('')
+  const [text, setText] = useState(initialText)
   const searchText = useDebouncedValue(text.trim(), SEARCH_DELAY_MS)
 
   if (value) {
@@ -32,7 +41,9 @@ export function LocationSearch({ label, placeholder, value, onChange, children }
         <div className="flex items-center gap-2 rounded-lg border px-3 py-2">
           <MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <span className="flex-1 text-sm">{value.label}</span>
+          {/* type="button": dentro de un formulario (el de avisos), si no, lo enviaría. */}
           <Button
+            type="button"
             variant="ghost"
             size="sm"
             onClick={() => {
@@ -55,6 +66,10 @@ export function LocationSearch({ label, placeholder, value, onChange, children }
         type="search"
         value={text}
         onChange={(event) => setText(event.target.value)}
+        // Enter no elige ninguna sugerencia: dentro de un formulario lo enviaría a medio completar.
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') event.preventDefault()
+        }}
         placeholder={placeholder}
         autoComplete="off"
       />
