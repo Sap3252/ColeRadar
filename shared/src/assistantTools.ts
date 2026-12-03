@@ -80,8 +80,9 @@ export const BROWSER_TOOLS: Record<BrowserToolName, BrowserToolDefinition> = {
       'Consulta en la Municipalidad (la misma fuente que ¿Cuándo llega?) cuánto falta para que pasen los ' +
       `colectivos por una parada, del más cercano al más lejano, hasta ${MAX_ARRIVAL_TOOL_RESULTS}. Para cada uno ` +
       'dice la línea, en cuántos minutos llega, a qué hora (de Rosario) y si es tiempo real (siguen al colectivo) ' +
-      'o programado (solo el horario teórico): aclaralo siempre en la respuesta. Necesita el número de parada: ' +
-      'conseguilo con paradas_cercanas.',
+      'o programado (solo el horario teórico): aclaralo siempre en la respuesta. Las líneas de possibleDetours ' +
+      'van sin arribos: varios usuarios avisaron que no pasaron por esa parada (posible desvío) hasta la hora ' +
+      'until; avisalo y no las recomiendes. Necesita el número de parada: conseguilo con paradas_cercanas.',
     inputSchema: stopArrivalsToolInputSchema,
   },
 }

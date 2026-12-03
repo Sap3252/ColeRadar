@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import type { Coordinates } from './location.js'
 
 // Formas normalizadas que devuelve nuestro proxy /api/transit.
@@ -60,4 +61,27 @@ export interface Arrival {
   source: ArrivalSource
   /** Segundos de atraso (positivo) o adelanto (negativo) respecto del horario. */
   delaySeconds?: number
+}
+
+// RF-20, "¿Pasó el colectivo?": cuando una línea llega a 0 minutos, el usuario logueado vota si pasó.
+// Con suficientes "no pasó", esa línea queda marcada como posible desvío en esa parada por un rato.
+
+/** POST /api/transit/stops/:id/reports */
+export const stopReportInputSchema = z.object({
+  line: z.string().trim().min(1, 'Falta la línea').describe('Nombre de la línea, como en los arribos ("112 NEGRO")'),
+  passed: z.boolean({ error: 'Falta decir si pasó (true) o no (false)' }),
+})
+
+export type StopReportInput = z.infer<typeof stopReportInputSchema>
+
+/** Línea marcada como posible desvío en una parada. */
+export interface PossibleDetour {
+  line: string
+  /** Hasta cuándo dura la marca, en ISO 8601, si los votos no la levantan antes. */
+  until: string
+}
+
+/** Para el panel de avisos: cada marca activa con su parada, para que el admin decida si publica un aviso. */
+export interface AdminPossibleDetour extends PossibleDetour {
+  stop: { id: string; name: string }
 }

@@ -1,4 +1,14 @@
-import type { Arrival, Coordinates, Line, LineRoute, NearbyStop, Stop } from '@coleradar/shared'
+import type {
+  AdminPossibleDetour,
+  Arrival,
+  Coordinates,
+  Line,
+  LineRoute,
+  NearbyStop,
+  PossibleDetour,
+  Stop,
+  StopReportInput,
+} from '@coleradar/shared'
 import type { FetchBaseQueryError } from '@reduxjs/toolkit/query'
 import { api } from './api'
 import { fetchStopArrivals } from './municipalArrivals'
@@ -10,6 +20,13 @@ export interface NearbyStopsArgs {
   location: Coordinates
   radiusMeters: number
 }
+
+export interface StopPassageVote extends StopReportInput {
+  stopId: string
+}
+
+/** Etiqueta de la lista del panel de avisos, con las marcas de todas las paradas. */
+const ALL_POSSIBLE_DETOURS = 'ALL'
 
 /** Mismo formato que los errores de nuestra API, para mostrarlos igual (ver apiErrors). */
 const arrivalsUnavailableError: FetchBaseQueryError = {
@@ -46,6 +63,22 @@ export const transitApi = api.injectEndpoints({
         }
       },
     }),
+    // RF-20, "¿Pasó el colectivo?": líneas de la parada marcadas como posible desvío por los votos.
+    getPossibleDetours: build.query<PossibleDetour[], string>({
+      query: (stopId) => `/transit/stops/${stopId}/reports`,
+      providesTags: (_result, _error, stopId) => [{ type: 'PossibleDetour', id: stopId }],
+    }),
+    reportStopPassage: build.mutation<PossibleDetour[], StopPassageVote>({
+      query: ({ stopId, ...vote }) => ({ url: `/transit/stops/${stopId}/reports`, method: 'POST', body: vote }),
+      invalidatesTags: (_result, _error, { stopId }) => [
+        { type: 'PossibleDetour', id: stopId },
+        { type: 'PossibleDetour', id: ALL_POSSIBLE_DETOURS },
+      ],
+    }),
+    listAllPossibleDetours: build.query<AdminPossibleDetour[], void>({
+      query: () => '/transit/possible-detours',
+      providesTags: [{ type: 'PossibleDetour', id: ALL_POSSIBLE_DETOURS }],
+    }),
   }),
 })
 
@@ -55,4 +88,7 @@ export const {
   useGetStopQuery,
   useGetNearbyStopsQuery,
   useGetStopArrivalsQuery,
+  useGetPossibleDetoursQuery,
+  useReportStopPassageMutation,
+  useListAllPossibleDetoursQuery,
 } = transitApi
