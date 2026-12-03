@@ -7,6 +7,7 @@ import {
 import { z } from 'zod'
 import { fetchStopArrivals } from '../municipalArrivals'
 import { fetchTripOptions, searchLocations } from '../municipalPlanner'
+import { fetchPossibleDetours } from './fetchPossibleDetours'
 import { summarizeArrivals, summarizeLocations, summarizeTripOptions } from './toolSummaries'
 
 /**
@@ -52,7 +53,10 @@ const TOOL_RUNNERS: Record<BrowserToolName, (rawInput: unknown) => Promise<Brows
   }),
   proximos_arribos: createToolRunner({
     inputSchema: stopArrivalsToolInputSchema,
-    run: async ({ stopId, line }) => summarizeArrivals(await fetchStopArrivals(stopId), line),
+    run: async ({ stopId, line }) => {
+      const [arrivals, possibleDetours] = await Promise.all([fetchStopArrivals(stopId), fetchPossibleDetours(stopId)])
+      return summarizeArrivals({ arrivals, possibleDetours }, line)
+    },
     unavailableMessage: 'La Municipalidad no respondió con los arribos de esa parada. Puede que vuelva en unos minutos.',
   }),
 }

@@ -4,6 +4,7 @@ import {
   type Arrival,
   type ArrivalSource,
   type GeocodedLocation,
+  type PossibleDetour,
   type TripLeg,
   type TripOption,
   type TripPoint,
@@ -55,8 +56,23 @@ const summarizeArrival = ({ line, minutes, arrivalTime, source }: Arrival) => ({
   source: ARRIVAL_SOURCE_LABELS[source],
 })
 
-/** Los próximos arribos, solo de esa línea si se indicó; total dice cuántos había antes de recortar. */
-export function summarizeArrivals(arrivals: Arrival[], line?: string) {
-  const forLine = line ? arrivals.filter((arrival) => arrival.line === line) : arrivals
-  return { total: forLine.length, results: forLine.slice(0, MAX_ARRIVAL_TOOL_RESULTS).map(summarizeArrival) }
+interface StopArrivalsData {
+  arrivals: Arrival[]
+  possibleDetours: PossibleDetour[]
+}
+
+/**
+ * Los próximos arribos, solo de esa línea si se indicó; total dice cuántos había antes de recortar. Las
+ * líneas marcadas como posible desvío (RF-20) van aparte y sin sus arribos, igual que en la pantalla.
+ */
+export function summarizeArrivals({ arrivals, possibleDetours }: StopArrivalsData, line?: string) {
+  const isRequested = (arrivalLine: string) => !line || arrivalLine === line
+  const detours = possibleDetours.filter((detour) => isRequested(detour.line))
+  const detouredLines = new Set(detours.map((detour) => detour.line))
+  const forLine = arrivals.filter((arrival) => isRequested(arrival.line) && !detouredLines.has(arrival.line))
+  return {
+    total: forLine.length,
+    results: forLine.slice(0, MAX_ARRIVAL_TOOL_RESULTS).map(summarizeArrival),
+    possibleDetours: detours.map((detour) => ({ line: detour.line, until: formatTime(detour.until) })),
+  }
 }
