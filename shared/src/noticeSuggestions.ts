@@ -42,6 +42,12 @@ export interface NoticeSuggestion {
   /** null cuando el Ente no dice hasta cuándo ("hasta finalización"). */
   endsAt: string | null
   priority: number
+  /**
+   * Dónde está el problema, en texto para el buscador de direcciones ("Santiago 700", "Santiago y
+   * Córdoba"). null si el Ente no nombra un lugar concreto. Lo ubica el navegador del admin, porque la
+   * API municipal no les responde a los servidores en la nube.
+   */
+  place: string | null
   status: NoticeSuggestionStatus
 }
 

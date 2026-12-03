@@ -15,6 +15,8 @@ const noticeSuggestionSchema = new Schema(
     startsAt: { type: Date, required: true },
     endsAt: { type: Date, default: null },
     priority: { type: Number, required: true },
+    // Texto para el buscador de direcciones; las sugerencias leídas antes de sumar este campo no lo tienen.
+    place: { type: String, default: null },
     status: { type: String, enum: NOTICE_SUGGESTION_STATUSES, default: 'pending', index: true },
   },
   { timestamps: true },
