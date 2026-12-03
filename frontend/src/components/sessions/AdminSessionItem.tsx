@@ -1,7 +1,9 @@
 import type { AdminSession } from '@coleradar/shared'
 import { LogOut, Monitor, Smartphone } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { DOT_SEPARATED_LINE, DotSeparator } from '@/components/layout/DotSeparator'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { describeDevice, formatExpiresAt, formatStartedAt } from './sessionFormat'
 
 interface AdminSessionItemProps {
@@ -22,22 +24,22 @@ export function AdminSessionItem({ session, onRevoke }: AdminSessionItemProps) {
           <span>{label}</span>
           {session.isCurrent && <Badge variant="outline">Esta sesión</Badge>}
         </p>
-        <p className="flex flex-wrap items-center gap-2 text-sm">
+        <p className={cn(DOT_SEPARATED_LINE, 'text-sm')}>
           <span className="truncate">{session.user.name}</span>
           {session.user.email && (
             <>
-              <span aria-hidden>·</span>
+              <DotSeparator />
               <span className="truncate text-muted-foreground">{session.user.email}</span>
             </>
           )}
         </p>
-        <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+        <p className={cn(DOT_SEPARATED_LINE, 'text-sm text-muted-foreground')}>
           <span>Entró el {formatStartedAt(session.createdAt)}</span>
-          <span aria-hidden>·</span>
+          <DotSeparator />
           <span>Vence el {formatExpiresAt(session.expiresAt)}</span>
           {session.ipAddress && (
             <>
-              <span aria-hidden>·</span>
+              <DotSeparator />
               <span>IP {session.ipAddress}</span>
             </>
           )}

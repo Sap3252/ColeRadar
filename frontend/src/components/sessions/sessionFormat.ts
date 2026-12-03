@@ -50,12 +50,13 @@ export function describeDevice(userAgent: string | null): DeviceDescription {
   return { label: browser ?? system ?? UNKNOWN_DEVICE, isMobile }
 }
 
-const startedAtFormatter = new Intl.DateTimeFormat('es-AR', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  hourCycle: 'h23',
-})
-const expiresAtFormatter = new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium' })
+const dateFormatter = new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium' })
+const timeFormatter = new Intl.DateTimeFormat('es-AR', { timeStyle: 'short', hourCycle: 'h23' })
 
-export const formatStartedAt = (isoDate: string) => startedAtFormatter.format(new Date(isoDate))
-export const formatExpiresAt = (isoDate: string) => expiresAtFormatter.format(new Date(isoDate))
+// La fecha y la hora se formatean por separado porque, juntas, Intl cambia la fecha a "3 de dic de 2026"
+// y no coincidiría con la de vencimiento ("10 dic 2026").
+export const formatStartedAt = (isoDate: string) => {
+  const date = new Date(isoDate)
+  return `${dateFormatter.format(date)}, ${timeFormatter.format(date)}`
+}
+export const formatExpiresAt = (isoDate: string) => dateFormatter.format(new Date(isoDate))

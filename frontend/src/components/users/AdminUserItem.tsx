@@ -2,7 +2,9 @@ import { ADMIN_ROLE, type AdminUser } from '@coleradar/shared'
 import { MonitorSmartphone, ShieldCheck, ShieldOff } from 'lucide-react'
 import { Link } from 'react-router'
 import { Badge } from '@/components/ui/badge'
+import { DOT_SEPARATED_LINE, DotSeparator } from '@/components/layout/DotSeparator'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { getUserSessionsPath } from '@/routes/paths'
 import { formatJoinedAt, ROLE_LABELS } from './userRoles'
 
@@ -33,9 +35,9 @@ export function AdminUserItem({ user, isCurrentUser, onChangeRole }: AdminUserIt
           <Badge variant={user.role === ADMIN_ROLE ? 'default' : 'secondary'}>{ROLE_LABELS[user.role]}</Badge>
           {isCurrentUser && <Badge variant="outline">Vos</Badge>}
         </p>
-        <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        <p className={cn(DOT_SEPARATED_LINE, 'text-sm text-muted-foreground')}>
           <span className="truncate">{user.email}</span>
-          <span aria-hidden>·</span>
+          <DotSeparator />
           <span>Se registró el {formatJoinedAt(user.createdAt)}</span>
         </p>
       </div>
