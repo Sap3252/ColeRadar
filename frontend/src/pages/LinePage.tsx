@@ -1,4 +1,4 @@
-import type { RouteDirection } from '@coleradar/shared'
+import { MAX_LIMIT, type RouteDirection } from '@coleradar/shared'
 import { skipToken } from '@reduxjs/toolkit/query'
 import { lazy, Suspense, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
@@ -13,6 +13,7 @@ import { LineRouteSection } from '@/components/transit/LineRouteSection'
 import { useLiveStopArrivals } from '@/hooks/useLiveStopArrivals'
 import { getStopPath, LINE_STOP_PARAM, PATHS } from '@/routes/paths'
 import { getApiErrorMessage, getApiErrorStatus } from '@/services/apiErrors'
+import { useListNoticesQuery } from '@/services/noticesApi'
 import { useGetLineRouteQuery } from '@/services/transitApi'
 
 // El mapa (Leaflet) se carga recién cuando hace falta, para no hacer más pesada la primera carga de la app.
@@ -31,6 +32,10 @@ export function LinePage() {
   const [chosenDirection, setChosenDirection] = useState<RouteDirection | null>(null)
   // Los arribos de la parada de origen, para estimar dónde viene el próximo colectivo de esta línea.
   const { data: fromStopArrivals } = useLiveStopArrivals(fromStopId)
+  // Los mismos parámetros que CurrentNoticesBanner: RTK Query hace un solo pedido para el banner y el mapa.
+  const { data: currentNotices } = useListNoticesQuery(
+    route ? { current: true, line: route.line.name, limit: MAX_LIMIT } : skipToken,
+  )
 
   const renderContent = () => {
     if (isLoading) return <LoadingIndicator message="Cargando el recorrido…" />
@@ -63,7 +68,12 @@ export function LinePage() {
             className="h-64 sm:h-96 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:h-[calc(100dvh-8rem)]"
           >
             <Suspense fallback={<div className="size-full animate-pulse rounded-xl bg-muted" />}>
-              <LineRouteMap leg={leg} highlightedStopId={highlightedStopId} bus={bus} />
+              <LineRouteMap
+                leg={leg}
+                highlightedStopId={highlightedStopId}
+                bus={bus}
+                notices={currentNotices?.data ?? []}
+              />
             </Suspense>
           </section>
         )}
