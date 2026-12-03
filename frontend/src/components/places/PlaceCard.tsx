@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { getPlannerPath } from '@/routes/paths'
 import { PLACE_CATEGORY_LABELS } from './placeCategories'
+import { PlaceImage } from './PlaceImage'
 
 interface PlaceCardProps {
   place: Place
@@ -21,6 +22,7 @@ export function PlaceCard({ place, isSelected, onShowOnMap }: PlaceCardProps) {
         isSelected && 'border-primary bg-primary/5',
       )}
     >
+      {place.imageUrl && <PlaceImage key={place.imageUrl} src={place.imageUrl} />}
       <div className="space-y-1.5">
         <h2 className="flex items-start gap-2 font-medium">
           {place.name}
