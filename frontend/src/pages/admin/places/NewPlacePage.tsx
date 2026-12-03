@@ -4,15 +4,17 @@ import { BackLink } from '@/components/layout/BackLink'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PlaceForm } from '@/components/places/PlaceForm'
 import type { PlaceFormOutput } from '@/components/places/placeFormSchema'
+import { useUploadPlaceImage } from '@/hooks/useUploadPlaceImage'
 import { PATHS } from '@/routes/paths'
 import { useCreatePlaceMutation } from '@/services/placesApi'
 
 export function NewPlacePage() {
   const navigate = useNavigate()
   const [createPlace] = useCreatePlaceMutation()
+  const withUploadedImage = useUploadPlaceImage()
 
   const handleSubmit = async (values: PlaceFormOutput) => {
-    await createPlace(values).unwrap()
+    await createPlace(await withUploadedImage(values)).unwrap()
     toast.success('Lugar creado')
     navigate(PATHS.adminPlaces)
   }
