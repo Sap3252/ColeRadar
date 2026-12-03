@@ -2,6 +2,7 @@ import {
   createNoticeSchema,
   type CreateNoticeInput,
   type Notice,
+  type NoticeLocation,
   type PaginatedResponse,
   type UpdateNoticeInput,
 } from '@coleradar/shared';
@@ -15,6 +16,13 @@ const NOT_FOUND_MESSAGE = 'Aviso no encontrado';
 // Primero los más importantes (prioridad 5) y, entre iguales, los que empiezan más tarde.
 const LIST_ORDER = { priority: -1, startsAt: -1 } as const;
 
+/** El subdocumento de Mongo trae más cosas que los tres campos: se copian solo esos. */
+function toNoticeLocation(location: NoticeDocument['location']): NoticeLocation | undefined {
+  if (!location) return undefined;
+  const { address, lat, lng } = location;
+  return { address, lat, lng };
+}
+
 /** Convierte el documento de Mongo en el formato de la API acordado en shared. */
 function toNotice(notice: NoticeDocument): Notice {
   return {
@@ -26,6 +34,7 @@ function toNotice(notice: NoticeDocument): Notice {
     startsAt: notice.startsAt.toISOString(),
     endsAt: notice.endsAt?.toISOString(),
     priority: notice.priority,
+    location: toNoticeLocation(notice.location),
     active: notice.active,
     createdBy: notice.createdBy.toString(),
     createdAt: notice.createdAt.toISOString(),
@@ -81,11 +90,12 @@ export async function createNotice(input: CreateNoticeInput, adminId: string): P
 export async function updateNotice(id: string, changes: UpdateNoticeInput): Promise<Notice> {
   const notice = await findActiveNotice(id);
   const { title, description, type, affectedLines, startsAt, endsAt, priority } = notice;
+  const location = toNoticeLocation(notice.location);
 
   // Se valida el aviso completo tal como quedaría: así un PATCH que solo cambia endsAt
   // también se compara contra el startsAt guardado.
   const updated = createNoticeSchema.parse({
-    ...{ title, description, type, affectedLines, startsAt, endsAt, priority },
+    ...{ title, description, type, affectedLines, startsAt, endsAt, priority, location },
     ...changes,
   });
 

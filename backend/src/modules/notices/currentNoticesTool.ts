@@ -33,7 +33,7 @@ const currentNoticesToolInputSchema = z.object({
 const truncate = (text: string) =>
   text.length > MAX_DESCRIPTION_LENGTH ? `${text.slice(0, MAX_DESCRIPTION_LENGTH)}…` : text;
 
-const summarizeNotice = ({ title, type, description, affectedLines, startsAt, endsAt, priority }: Notice) => ({
+const summarizeNotice = ({ title, type, description, affectedLines, startsAt, endsAt, priority, location }: Notice) => ({
   title,
   type,
   description: truncate(description),
@@ -41,6 +41,7 @@ const summarizeNotice = ({ title, type, description, affectedLines, startsAt, en
   startsAt: dateFormatter.format(new Date(startsAt)),
   endsAt: endsAt ? dateFormatter.format(new Date(endsAt)) : 'sin fecha de fin',
   priority,
+  place: location?.address ?? 'sin lugar marcado',
 });
 
 /** Con un nombre que no existe la lista vendría vacía y Claude diría que no hay avisos: mejor avisarle. */
