@@ -12,6 +12,7 @@ import { Pagination } from '@/components/layout/Pagination'
 import { ConfirmDeleteModal, type DeleteMode } from '@/components/modals/ConfirmDeleteModal'
 import { AdminNoticeItem } from '@/components/notices/AdminNoticeItem'
 import { NoticeSuggestionsPanel } from '@/components/notices/NoticeSuggestionsPanel'
+import { PossibleDetoursPanel } from '@/components/notices/PossibleDetoursPanel'
 import { Button } from '@/components/ui/button'
 import { useKeepPageInRange } from '@/hooks/useKeepPageInRange'
 import { usePageParam } from '@/hooks/usePageParam'
@@ -91,6 +92,7 @@ export function AdminNoticesPage() {
         actions={<NewNoticeButton />}
       />
       <NoticeSuggestionsPanel />
+      <PossibleDetoursPanel />
       <h2 className="mb-3 text-lg font-semibold">Avisos publicados</h2>
       {renderContent()}
       <ConfirmDeleteModal
