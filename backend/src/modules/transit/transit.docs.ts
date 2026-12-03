@@ -1,14 +1,19 @@
-import { coordinatesSchema, ROUTE_DIRECTIONS } from '@coleradar/shared';
+import { coordinatesSchema, ROUTE_DIRECTIONS, stopReportInputSchema } from '@coleradar/shared';
 import {
+  ADMIN_ONLY,
   arrayOf,
   definitionRef,
   ERROR_RESPONSES,
+  errorResponse,
   idPathParameter,
+  jsonBodyParameter,
   jsonResponse,
+  SESSION_REQUIRED,
   toQueryParameters,
   toSwaggerSchema,
   type DocsSection,
 } from '../../docs/swaggerSchemas.js';
+import { DETOUR_DURATION_MINUTES, MIN_NOT_PASSED_VOTES, VOTE_WINDOW_MINUTES } from './stopReport.service.js';
 import { nearbyStopsQuerySchema } from './transit.schema.js';
 import { NEARBY_STOPS_LIMIT } from './transit.service.js';
 
@@ -23,6 +28,16 @@ const routeStopProperties = {
   location: definitionRef('Coordinates'),
 };
 
+const POSSIBLE_DETOUR_RULE =
+  `Con al menos ${MIN_NOT_PASSED_VOTES} votos "no pasó" en los últimos ${VOTE_WINDOW_MINUTES} minutos, y más ` +
+  `que los "sí pasó", la línea queda marcada como posible desvío en esa parada durante ` +
+  `${DETOUR_DURATION_MINUTES} minutos. Si los "sí pasó" la superan, la marca se levanta antes.`;
+
+const possibleDetourProperties = {
+  line: { type: 'string', example: '112 NEGRO' },
+  until: { type: 'string', format: 'date-time', description: 'Hasta cuándo dura la marca' },
+};
+
 const stopProperties = {
   ...routeStopProperties,
   lines: { type: 'array', items: { type: 'string' }, description: 'Líneas que pasan por la parada', example: ['153 NEGRO'] },
@@ -34,7 +49,7 @@ export const transitDocs: DocsSection = {
     description:
       'Líneas, recorridos y paradas de la Municipalidad de Rosario, desde la copia en Mongo (npm run ' +
       'sync:transit). Públicos. Los arribos y el planificador no pasan por la API: el navegador los pide ' +
-      'directo a la Municipalidad.',
+      'directo a la Municipalidad. También los votos de "¿Pasó el colectivo?" (RF-20), que piden sesión.',
   },
   paths: {
     '/transit/lines': {
@@ -74,6 +89,48 @@ export const transitDocs: DocsSection = {
         responses: { 200: jsonResponse('La parada', definitionRef('Stop')), 404: STOP_NOT_FOUND },
       },
     },
+    '/transit/stops/{id}/reports': {
+      get: {
+        tags: [TAG],
+        summary: 'Ver los posibles desvíos de una parada',
+        description:
+          `RF-20, "¿Pasó el colectivo?". Las líneas de la parada marcadas como posible desvío y hasta cuándo: ` +
+          `el navegador las cruza con los arribos y las muestra deshabilitadas. ${POSSIBLE_DETOUR_RULE}`,
+        parameters: [idPathParameter('Número de parada')],
+        responses: { 200: jsonResponse('Las marcas activas', arrayOf('PossibleDetour')), 404: STOP_NOT_FOUND },
+      },
+      post: {
+        tags: [TAG],
+        summary: 'Votar si pasó el colectivo',
+        description:
+          `Solo para logueados: un voto por usuario, parada y línea cada ${VOTE_WINDOW_MINUTES} minutos, con ` +
+          `un límite de votos seguidos. ${POSSIBLE_DETOUR_RULE}`,
+        security: SESSION_REQUIRED,
+        parameters: [idPathParameter('Número de parada'), jsonBodyParameter('StopReportInput')],
+        responses: {
+          201: jsonResponse('Voto guardado: así quedaron las marcas de la parada', arrayOf('PossibleDetour')),
+          400: errorResponse('Datos inválidos, o la línea no pasa por esa parada'),
+          401: ERROR_RESPONSES.unauthorized,
+          404: STOP_NOT_FOUND,
+          409: errorResponse(`Ya votó por esa línea en esa parada en los últimos ${VOTE_WINDOW_MINUTES} minutos`),
+          429: errorResponse('Votó muchas veces seguidas'),
+        },
+      },
+    },
+    '/transit/possible-detours': {
+      get: {
+        tags: [TAG],
+        summary: 'Ver todos los posibles desvíos',
+        description:
+          'Para el panel de avisos: todas las marcas activas, la más nueva primero, para que el admin decida ' +
+          'si publica un aviso. Solo admin.',
+        security: ADMIN_ONLY.security,
+        responses: {
+          200: jsonResponse('Las marcas activas', arrayOf('AdminPossibleDetour')),
+          ...ADMIN_ONLY.responses,
+        },
+      },
+    },
   },
   definitions: {
     Coordinates: toSwaggerSchema(coordinatesSchema),
@@ -107,6 +164,20 @@ export const transitDocs: DocsSection = {
       type: 'object',
       required: ['line', 'legs'],
       properties: { line: definitionRef('Line'), legs: arrayOf('LineRouteLeg') },
+    },
+    StopReportInput: toSwaggerSchema(stopReportInputSchema),
+    PossibleDetour: { type: 'object', required: ['line', 'until'], properties: possibleDetourProperties },
+    AdminPossibleDetour: {
+      type: 'object',
+      required: ['stop', 'line', 'until'],
+      properties: {
+        stop: {
+          type: 'object',
+          required: ['id', 'name'],
+          properties: { id: routeStopProperties.id, name: routeStopProperties.name },
+        },
+        ...possibleDetourProperties,
+      },
     },
   },
 };
