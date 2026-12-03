@@ -14,6 +14,7 @@ import { noticeSuggestionsRouter } from './modules/noticeSuggestions/noticeSugge
 import { placesRouter } from './modules/places/place.routes.js';
 import { sessionsRouter } from './modules/sessions/session.routes.js';
 import { transitRouter } from './modules/transit/transit.routes.js';
+import { uploadsRouter } from './modules/uploads/upload.routes.js';
 import { usersRouter } from './modules/users/user.routes.js';
 
 export const app = express();
@@ -42,6 +43,7 @@ app.use('/api/places', placesRouter);
 app.use('/api/transit', transitRouter);
 app.use('/api/admin/users', usersRouter);
 app.use('/api/admin/sessions', sessionsRouter);
+app.use('/api/uploads', uploadsRouter);
 app.use('/api', docsRouter);
 
 app.use(notFound);
