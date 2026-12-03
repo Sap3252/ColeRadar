@@ -33,7 +33,10 @@ export const createPlaceSchema = placeFields.extend({
   featured: placeFields.shape.featured.default(false),
 })
 
-export const updatePlaceSchema = placeFields.partial()
+// Al editar, imageUrl null quita la imagen; sin el campo, queda la que estaba.
+export const updatePlaceSchema = placeFields.partial().extend({
+  imageUrl: placeFields.shape.imageUrl.unwrap().nullable().optional(),
+})
 
 export type PlaceCategory = (typeof PLACE_CATEGORIES)[number]
 export type CreatePlaceInput = z.infer<typeof createPlaceSchema>
