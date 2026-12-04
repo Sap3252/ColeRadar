@@ -44,7 +44,9 @@ export const placeDocs: DocsSection = {
       post: {
         tags: [TAG],
         summary: 'Crear un lugar',
-        description: 'Las coordenadas tienen que estar dentro de Rosario.',
+        description:
+          'Las coordenadas tienen que estar dentro de Rosario. Si el lugar no se puede guardar, la imagen de ' +
+          'imageUrl se borra de R2 (salvo que la use otro lugar).',
         security: ADMIN_ONLY.security,
         parameters: [jsonBodyParameter('PlaceInput')],
         responses: {
@@ -65,7 +67,10 @@ export const placeDocs: DocsSection = {
       patch: {
         tags: [TAG],
         summary: 'Editar un lugar',
-        description: 'Se mandan solo los campos que cambian.',
+        description:
+          'Se mandan solo los campos que cambian. imageUrl null quita la imagen. La imagen reemplazada o ' +
+          'quitada se borra de R2, y también la nueva si el cambio no se puede guardar (en los dos casos, ' +
+          'salvo que la use otro lugar).',
         security: ADMIN_ONLY.security,
         parameters: [PLACE_ID, jsonBodyParameter('PlaceChanges')],
         responses: {
@@ -81,7 +86,8 @@ export const placeDocs: DocsSection = {
         summary: 'Dar de baja un lugar',
         description:
           'Por defecto es una baja lógica: el lugar queda guardado con active=false y deja de verse. Con ' +
-          'hard=true se borra de la base (baja física), también si ya estaba dado de baja.',
+          'hard=true se borra de la base (baja física), también si ya estaba dado de baja, junto con su ' +
+          'imagen de R2 (salvo que la use otro lugar).',
         security: ADMIN_ONLY.security,
         parameters: [PLACE_ID, ...toQueryParameters(deletePlaceQuerySchema)],
         responses: { 204: { description: 'Lugar dado de baja' }, ...ADMIN_ONLY.responses, 404: PLACE_NOT_FOUND },

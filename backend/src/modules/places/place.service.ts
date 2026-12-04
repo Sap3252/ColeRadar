@@ -6,6 +6,7 @@ import type {
 } from '@coleradar/shared';
 import { isValidObjectId, mongo, type QueryFilter } from 'mongoose';
 import { HttpError } from '../../utils/HttpError.js';
+import { deleteImage } from '../uploads/upload.service.js';
 import { NAME_COLLATION, PlaceModel, type PlaceDocument } from './place.model.js';
 import type { ListPlacesQuery } from './place.schema.js';
 
@@ -122,27 +123,67 @@ export async function getPlace(id: string): Promise<Place> {
   return toPlace(await findActivePlace(id));
 }
 
+/**
+ * Borra de R2 una imagen que ya no usa ningún lugar. Los dados de baja cuentan, porque la conservan por si
+ * se recuperan. Si falla, la imagen queda suelta en el bucket sin verse en ningún lado: no vale la pena
+ * que falle el pedido por eso.
+ */
+async function deleteImageIfUnused(url: string | null | undefined): Promise<void> {
+  if (!url) return;
+  try {
+    if (await PlaceModel.exists({ imageUrl: url })) return;
+    await deleteImage(url);
+  } catch (error) {
+    console.error('No se pudo borrar la imagen de R2:', error);
+  }
+}
+
+/**
+ * El formulario sube la imagen antes de guardar el lugar. Si después no se puede guardar (por ejemplo, por
+ * un nombre repetido), la imagen recién subida se borra para que no quede suelta en el bucket.
+ */
+async function deleteImageIfSaveFails<T>(imageUrl: string | null | undefined, save: () => Promise<T>): Promise<T> {
+  try {
+    return await save();
+  } catch (error) {
+    await deleteImageIfUnused(imageUrl);
+    throw error;
+  }
+}
+
 export async function createPlace(input: CreatePlaceInput): Promise<Place> {
-  return toPlace(await savePlace(new PlaceModel(input)));
+  return deleteImageIfSaveFails(input.imageUrl, async () => toPlace(await savePlace(new PlaceModel(input))));
 }
 
-export async function updatePlace(id: string, changes: UpdatePlaceInput): Promise<Place> {
-  const place = await findActivePlace(id);
-  place.set(changes);
-  return toPlace(await savePlace(place));
+export async function updatePlace(id: string, { imageUrl, ...changes }: UpdatePlaceInput): Promise<Place> {
+  return deleteImageIfSaveFails(imageUrl, async () => {
+    const place = await findActivePlace(id);
+    const previousImageUrl = place.imageUrl;
+    place.set(changes);
+    // null quita la imagen; sin el campo, queda la que estaba.
+    if (imageUrl !== undefined) place.set('imageUrl', imageUrl ?? undefined);
+
+    const saved = await savePlace(place);
+    if (saved.imageUrl !== previousImageUrl) await deleteImageIfUnused(previousImageUrl);
+    return toPlace(saved);
+  });
 }
 
-/** Baja lógica: el lugar deja de verse pero queda en la base. */
+/** Baja lógica: el lugar deja de verse pero queda en la base, con su imagen, por si se recupera. */
 export async function deactivatePlace(id: string): Promise<void> {
   const place = await findActivePlace(id);
   place.set({ active: false });
   await place.save();
 }
 
-/** Baja física: para lugares cargados por error. También sirve para borrar uno ya dado de baja. */
+/**
+ * Baja física: para lugares cargados por error. También sirve para borrar uno ya dado de baja. Se
+ * borra también su imagen de R2.
+ */
 export async function deletePlace(id: string): Promise<void> {
   if (!isValidObjectId(id)) throw new HttpError(404, NOT_FOUND_MESSAGE);
 
-  const { deletedCount } = await PlaceModel.deleteOne({ _id: id });
-  if (deletedCount === 0) throw new HttpError(404, NOT_FOUND_MESSAGE);
+  const place = await PlaceModel.findOneAndDelete({ _id: id });
+  if (!place) throw new HttpError(404, NOT_FOUND_MESSAGE);
+  await deleteImageIfUnused(place.imageUrl);
 }

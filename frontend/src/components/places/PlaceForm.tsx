@@ -10,6 +10,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { getApiErrorMessage, getApiErrorStatus } from '@/services/apiErrors'
 import { PLACE_CATEGORY_LABELS } from './placeCategories'
+import { PlaceImageField } from './PlaceImageField'
 import {
   EMPTY_PLACE_FORM,
   placeFormSchema,
@@ -33,6 +34,7 @@ export function PlaceForm({ defaultValues = EMPTY_PLACE_FORM, submitLabel, onSub
     control,
     handleSubmit,
     setError,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<PlaceFormValues, unknown, PlaceFormOutput>({
     resolver: zodResolver(placeFormSchema),
@@ -113,6 +115,7 @@ export function PlaceForm({ defaultValues = EMPTY_PLACE_FORM, submitLabel, onSub
             error={errors.lng}
           />
         </div>
+        <PlaceImageField control={control} trigger={trigger} />
         <Controller
           name="featured"
           control={control}

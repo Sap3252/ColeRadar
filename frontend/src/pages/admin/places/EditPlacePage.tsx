@@ -8,6 +8,7 @@ import { BackLink } from '@/components/layout/BackLink'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PlaceForm } from '@/components/places/PlaceForm'
 import { toPlaceFormValues, type PlaceFormOutput } from '@/components/places/placeFormSchema'
+import { useUploadPlaceImage } from '@/hooks/useUploadPlaceImage'
 import { PATHS } from '@/routes/paths'
 import { getApiErrorStatus } from '@/services/apiErrors'
 import { useGetPlaceQuery, useUpdatePlaceMutation } from '@/services/placesApi'
@@ -17,6 +18,7 @@ export function EditPlacePage() {
   const navigate = useNavigate()
   const { data: place, isLoading, error, refetch } = useGetPlaceQuery(id ?? skipToken)
   const [updatePlace] = useUpdatePlaceMutation()
+  const withUploadedImage = useUploadPlaceImage()
 
   const renderContent = () => {
     if (isLoading) return <LoadingIndicator message="Cargando el lugar…" />
@@ -25,8 +27,10 @@ export function EditPlacePage() {
     }
     if (!id || !place) return <LoadError message="No pudimos cargar el lugar." onRetry={refetch} />
 
-    const handleSubmit = async (changes: PlaceFormOutput) => {
-      await updatePlace({ id, changes }).unwrap()
+    const handleSubmit = async (values: PlaceFormOutput) => {
+      const { imageUrl, ...changes } = await withUploadedImage(values)
+      // Sin imagen se manda null, para que el backend quite la que había (y la borre de R2).
+      await updatePlace({ id, changes: { ...changes, imageUrl: imageUrl ?? null } }).unwrap()
       toast.success('Cambios guardados')
       navigate(PATHS.adminPlaces)
     }
