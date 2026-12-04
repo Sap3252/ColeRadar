@@ -1,6 +1,7 @@
 import type {
   CreatePlaceInput,
   PaginatedResponse,
+  PaginationQuery,
   Place,
   PlaceCategory,
   UpdatePlaceInput,
@@ -28,6 +29,8 @@ interface DeletePlaceArgs {
 
 // Cualquier alta, edición o baja vuelve a pedir los listados abiertos.
 const LIST_TAG = { type: 'Place', id: 'LIST' } as const
+// Los dados de baja cambian solo con una baja, un borrado o una recuperación.
+const DEACTIVATED_LIST_TAG = { type: 'Place', id: 'DEACTIVATED_LIST' } as const
 
 export const placesApi = api.injectEndpoints({
   endpoints: (build) => ({
@@ -37,6 +40,10 @@ export const placesApi = api.injectEndpoints({
         LIST_TAG,
         ...(result?.data.map(({ id }) => ({ type: 'Place' as const, id })) ?? []),
       ],
+    }),
+    listDeactivatedPlaces: build.query<PaginatedResponse<Place>, Partial<PaginationQuery>>({
+      query: (params) => ({ url: '/places/deactivated', params }),
+      providesTags: [DEACTIVATED_LIST_TAG],
     }),
     getPlace: build.query<Place, string>({
       query: (id) => `/places/${id}`,
@@ -52,13 +59,19 @@ export const placesApi = api.injectEndpoints({
     }),
     deletePlace: build.mutation<void, DeletePlaceArgs>({
       query: ({ id, hard }) => ({ url: `/places/${id}`, method: 'DELETE', params: { hard } }),
-      invalidatesTags: (_result, _error, { id }) => [LIST_TAG, { type: 'Place', id }],
+      invalidatesTags: (_result, _error, { id }) => [LIST_TAG, DEACTIVATED_LIST_TAG, { type: 'Place', id }],
+    }),
+    restorePlace: build.mutation<Place, string>({
+      query: (id) => ({ url: `/places/${id}/restore`, method: 'PATCH' }),
+      invalidatesTags: (_result, _error, id) => [LIST_TAG, DEACTIVATED_LIST_TAG, { type: 'Place', id }],
     }),
   }),
 })
 
 export const {
   useListPlacesQuery,
+  useListDeactivatedPlacesQuery,
+  useRestorePlaceMutation,
   useGetPlaceQuery,
   useCreatePlaceMutation,
   useUpdatePlaceMutation,

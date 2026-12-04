@@ -16,6 +16,7 @@ export const PATHS = {
   adminPlaces: '/admin/lugares',
   adminNewPlace: '/admin/lugares/nuevo',
   adminEditPlace: '/admin/lugares/:id/editar',
+  adminDeactivatedPlaces: '/admin/lugares/dados-de-baja',
   adminNotices: '/admin/avisos',
   adminNewNotice: '/admin/avisos/nuevo',
   adminEditNotice: '/admin/avisos/:id/editar',

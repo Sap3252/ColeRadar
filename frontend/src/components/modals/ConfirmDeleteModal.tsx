@@ -16,6 +16,8 @@ interface ConfirmDeleteModalProps {
   isOpen: boolean
   itemName: string
   isDeleting?: boolean
+  /** false si ya está dado de baja: solo queda eliminarlo definitivamente. */
+  canDeactivate?: boolean
   onCancel: () => void
   onConfirm: (mode: DeleteMode) => void
 }
@@ -24,6 +26,7 @@ export function ConfirmDeleteModal({
   isOpen,
   itemName,
   isDeleting = false,
+  canDeactivate = true,
   onCancel,
   onConfirm,
 }: ConfirmDeleteModalProps) {
@@ -38,16 +41,19 @@ export function ConfirmDeleteModal({
         <AlertDialogHeader>
           <AlertDialogTitle>¿Eliminar «{itemName}»?</AlertDialogTitle>
           <AlertDialogDescription>
-            Dar de baja lo oculta de la vista pública y se puede recuperar. Eliminar definitivamente
-            lo borra para siempre.
+            {canDeactivate
+              ? 'Dar de baja lo oculta de la vista pública y se puede recuperar. Eliminar definitivamente lo borra para siempre.'
+              : 'Se borra para siempre y ya no se va a poder recuperar.'}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isDeleting}>Cancelar</AlertDialogCancel>
           {/* Button común y no AlertDialogAction: Action cierra el modal antes de que termine la baja. */}
-          <Button variant="secondary" disabled={isDeleting} onClick={() => onConfirm('soft')}>
-            Dar de baja
-          </Button>
+          {canDeactivate && (
+            <Button variant="secondary" disabled={isDeleting} onClick={() => onConfirm('soft')}>
+              Dar de baja
+            </Button>
+          )}
           <Button variant="destructive" disabled={isDeleting} onClick={() => onConfirm('hard')}>
             Eliminar definitivamente
           </Button>
