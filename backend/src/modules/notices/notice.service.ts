@@ -4,9 +4,10 @@ import {
   type Notice,
   type NoticeLocation,
   type PaginatedResponse,
+  type PaginationQuery,
   type UpdateNoticeInput,
 } from '@coleradar/shared';
-import { isValidObjectId, type QueryFilter } from 'mongoose';
+import { isValidObjectId, type QueryFilter, type SortOrder } from 'mongoose';
 import { HttpError } from '../../utils/HttpError.js';
 import { NoticeModel, type NoticeDocument } from './notice.model.js';
 import type { ListNoticesQuery } from './notice.schema.js';
@@ -15,6 +16,8 @@ const NOT_FOUND_MESSAGE = 'Aviso no encontrado';
 
 // Primero los más importantes (prioridad 5) y, entre iguales, los que empiezan más tarde.
 const LIST_ORDER = { priority: -1, startsAt: -1 } as const;
+// Los dados de baja hace menos tiempo, primero.
+const DEACTIVATED_ORDER = { deletedAt: -1 } as const;
 
 /** El subdocumento de Mongo trae más cosas que los tres campos: se copian solo esos. */
 function toNoticeLocation(location: NoticeDocument['location']): NoticeLocation | undefined {
@@ -55,27 +58,40 @@ function buildListFilter({ line, current }: ListNoticesQuery): QueryFilter<Notic
   return filter;
 }
 
-/** Un aviso dado de baja se trata igual que uno que no existe. */
-async function findActiveNotice(id: string): Promise<NoticeDocument> {
+/** Busca el aviso solo entre los activos o solo entre los dados de baja; si no está ahí, es un 404. */
+async function findNoticeByStatus(id: string, active: boolean): Promise<NoticeDocument> {
   if (!isValidObjectId(id)) throw new HttpError(404, NOT_FOUND_MESSAGE);
 
-  const notice = await NoticeModel.findOne({ _id: id, active: true });
+  const notice = await NoticeModel.findOne({ _id: id, active });
   if (!notice) throw new HttpError(404, NOT_FOUND_MESSAGE);
   return notice;
 }
 
-export async function listNotices(query: ListNoticesQuery): Promise<PaginatedResponse<Notice>> {
-  const { page, limit } = query;
-  const filter = buildListFilter(query);
+/** Salvo para recuperarlo o borrarlo, un aviso dado de baja se trata igual que uno que no existe. */
+const findActiveNotice = (id: string) => findNoticeByStatus(id, true);
+
+async function findNoticesPage(
+  filter: QueryFilter<NoticeDocument>,
+  order: Record<string, SortOrder>,
+  { page, limit }: PaginationQuery,
+): Promise<PaginatedResponse<Notice>> {
   const [notices, total] = await Promise.all([
     NoticeModel.find(filter)
-      .sort(LIST_ORDER)
+      .sort(order)
       .skip((page - 1) * limit)
       .limit(limit),
     NoticeModel.countDocuments(filter),
   ]);
 
   return { data: notices.map(toNotice), page, limit, total, totalPages: Math.ceil(total / limit) };
+}
+
+export async function listNotices(query: ListNoticesQuery): Promise<PaginatedResponse<Notice>> {
+  return findNoticesPage(buildListFilter(query), LIST_ORDER, query);
+}
+
+export async function listDeactivatedNotices(query: PaginationQuery): Promise<PaginatedResponse<Notice>> {
+  return findNoticesPage({ active: false }, DEACTIVATED_ORDER, query);
 }
 
 export async function getNotice(id: string): Promise<Notice> {
@@ -109,6 +125,14 @@ export async function deactivateNotice(id: string): Promise<void> {
   const notice = await findActiveNotice(id);
   notice.set({ active: false, deletedAt: new Date() });
   await notice.save();
+}
+
+/** Deshace la baja lógica: el aviso vuelve a verse tal como estaba. */
+export async function restoreNotice(id: string): Promise<Notice> {
+  const notice = await findNoticeByStatus(id, false);
+  notice.set({ active: true, deletedAt: undefined });
+  await notice.save();
+  return toNotice(notice);
 }
 
 /** Baja física: para avisos cargados por error. También sirve para borrar uno ya dado de baja. */
