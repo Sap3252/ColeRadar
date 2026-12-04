@@ -1,4 +1,4 @@
-import { createPlaceSchema, PLACE_CATEGORIES, updatePlaceSchema } from '@coleradar/shared';
+import { createPlaceSchema, paginationQuerySchema, PLACE_CATEGORIES, updatePlaceSchema } from '@coleradar/shared';
 import {
   ADMIN_ONLY,
   definitionRef,
@@ -53,6 +53,39 @@ export const placeDocs: DocsSection = {
           201: jsonResponse('El lugar creado', definitionRef('Place')),
           400: ERROR_RESPONSES.badRequest,
           ...ADMIN_ONLY.responses,
+          409: DUPLICATE_NAME,
+        },
+      },
+    },
+    '/places/deactivated': {
+      get: {
+        tags: [TAG],
+        summary: 'Listar lugares dados de baja',
+        description:
+          'Los que tienen baja lógica (active=false), para recuperarlos o borrarlos del todo. Los dados de baja ' +
+          'hace menos tiempo, primero.',
+        security: ADMIN_ONLY.security,
+        parameters: toQueryParameters(paginationQuerySchema),
+        responses: {
+          200: jsonResponse('Una página de lugares dados de baja', paginatedOf('Place')),
+          400: ERROR_RESPONSES.badRequest,
+          ...ADMIN_ONLY.responses,
+        },
+      },
+    },
+    '/places/{id}/restore': {
+      patch: {
+        tags: [TAG],
+        summary: 'Recuperar un lugar dado de baja',
+        description:
+          'Deshace la baja lógica: el lugar vuelve a verse con todos sus datos, imagen incluida. Si mientras ' +
+          'tanto se cargó otro lugar activo con el mismo nombre, responde 409.',
+        security: ADMIN_ONLY.security,
+        parameters: [PLACE_ID],
+        responses: {
+          200: jsonResponse('El lugar recuperado', definitionRef('Place')),
+          ...ADMIN_ONLY.responses,
+          404: errorResponse('El lugar no existe o no está dado de baja'),
           409: DUPLICATE_NAME,
         },
       },
