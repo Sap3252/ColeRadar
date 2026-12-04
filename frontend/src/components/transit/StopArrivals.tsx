@@ -3,7 +3,8 @@ import { ChevronRight, RotateCw } from 'lucide-react'
 import { Link } from 'react-router'
 import { LoadError } from '@/components/feedback/LoadError'
 import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
-import { Badge } from '@/components/ui/badge'
+import { SURFACE_LIST } from '@/components/layout/surfaces'
+import { SECTION_TITLE } from '@/components/layout/typography'
 import { Button } from '@/components/ui/button'
 import { useAuthSession } from '@/hooks/useAuthSession'
 import { useLineByName } from '@/hooks/useLineByName'
@@ -11,6 +12,7 @@ import { useLivePossibleDetours } from '@/hooks/useLivePossibleDetours'
 import { useLiveStopArrivals } from '@/hooks/useLiveStopArrivals'
 import { getLinePath } from '@/routes/paths'
 import { getApiErrorMessage } from '@/services/apiErrors'
+import { ArrivalSourceDot } from './ArrivalSourceDot'
 import { DetouredLineItem } from './DetouredLineItem'
 import { LineBadge } from './LineBadge'
 import { PassageQuestion } from './PassageQuestion'
@@ -71,7 +73,10 @@ function ArrivalRow({ arrival, line, stopId }: ArrivalRowProps) {
           <span className="font-normal text-muted-foreground"> · {timeFormatter.format(new Date(arrival.arrivalTime))}</span>
         </p>
         <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <Badge variant={isRealtime ? 'default' : 'outline'}>{isRealtime ? 'En tiempo real' : 'Programado'}</Badge>
+          <span className="flex items-center gap-2">
+            <ArrivalSourceDot isRealtime={isRealtime} />
+            {isRealtime ? 'En tiempo real' : 'Programado'}
+          </span>
           {delay && <span>{delay}</span>}
         </p>
       </div>
@@ -122,7 +127,7 @@ export function StopArrivals({ stopId }: { stopId: string }) {
       return <p className="text-sm text-muted-foreground">No hay colectivos en camino a esta parada por ahora.</p>
     }
     return (
-      <ul className="divide-y overflow-hidden rounded-xl border">
+      <ul className={SURFACE_LIST}>
         {possibleDetours.map((detour) => (
           <DetouredLineItem key={detour.line} detour={detour} color={lineByName.get(detour.line)?.color} />
         ))}
@@ -143,7 +148,7 @@ export function StopArrivals({ stopId }: { stopId: string }) {
   return (
     <section aria-labelledby="arrivals-title" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="arrivals-title" className="text-lg font-semibold">
+        <h2 id="arrivals-title" className={SECTION_TITLE}>
           Próximos colectivos
         </h2>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
