@@ -38,7 +38,7 @@ export function LocationSearch({
     return (
       <div className="space-y-1.5">
         <p className="text-sm font-medium">{label}</p>
-        <div className="flex items-center gap-2 rounded-lg border px-3 py-2">
+        <div className="flex items-center gap-2 rounded-lg border border-input bg-card px-3 py-2">
           <MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <span className="flex-1 text-sm">{value.label}</span>
           {/* type="button": dentro de un formulario (el de avisos), si no, lo enviaría. */}

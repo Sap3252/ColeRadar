@@ -9,6 +9,8 @@ import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
 import { BackLink } from '@/components/layout/BackLink'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Pagination } from '@/components/layout/Pagination'
+import { SURFACE_LIST } from '@/components/layout/surfaces'
+import { SECTION_TITLE } from '@/components/layout/typography'
 import { ConfirmDeleteModal, type DeleteMode } from '@/components/modals/ConfirmDeleteModal'
 import { AdminNoticeItem } from '@/components/notices/AdminNoticeItem'
 import { NoticeSuggestionsPanel } from '@/components/notices/NoticeSuggestionsPanel'
@@ -84,7 +86,7 @@ export function AdminNoticesPage() {
     return (
       <>
         {/* Mientras llega la página nueva se atenúa la actual, para que se note el cambio. */}
-        <ul className={cn('divide-y rounded-xl border transition-opacity', isFetching && 'opacity-60')}>
+        <ul className={cn(SURFACE_LIST, 'transition-opacity', isFetching && 'opacity-60')}>
           {data.data.map((notice) => (
             <AdminNoticeItem key={notice.id} notice={notice} onDelete={setNoticeToDelete} />
           ))}
@@ -109,7 +111,7 @@ export function AdminNoticesPage() {
       />
       <NoticeSuggestionsPanel />
       <PossibleDetoursPanel />
-      <h2 className="mb-3 text-lg font-semibold">Avisos publicados</h2>
+      <h2 className={cn(SECTION_TITLE, 'mb-3')}>Avisos publicados</h2>
       {renderContent()}
       <ConfirmDeleteModal
         isOpen={noticeToDelete !== null}

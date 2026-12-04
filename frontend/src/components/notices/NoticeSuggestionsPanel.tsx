@@ -4,6 +4,8 @@ import { toast } from 'sonner'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { LoadError } from '@/components/feedback/LoadError'
 import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
+import { SURFACE_LIST } from '@/components/layout/surfaces'
+import { SECTION_TITLE } from '@/components/layout/typography'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { getApiErrorMessage } from '@/services/apiErrors'
@@ -65,7 +67,7 @@ export function NoticeSuggestionsPanel() {
       )
     }
     return (
-      <ul className={cn('divide-y rounded-xl border transition-opacity', isFetching && 'opacity-60')}>
+      <ul className={cn(SURFACE_LIST, 'transition-opacity', isFetching && 'opacity-60')}>
         {suggestions.map((suggestion) => (
           <NoticeSuggestionItem
             key={suggestion.id}
@@ -82,7 +84,7 @@ export function NoticeSuggestionsPanel() {
     <section aria-labelledby="notice-suggestions-title" className="mb-8 space-y-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <h2 id="notice-suggestions-title" className="text-lg font-semibold">
+          <h2 id="notice-suggestions-title" className={SECTION_TITLE}>
             Novedades del Ente de la Movilidad
           </h2>
           <p className="text-sm text-muted-foreground">

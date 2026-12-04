@@ -2,6 +2,7 @@ import type { LineRouteLeg } from '@coleradar/shared'
 import { ChevronRight } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
+import { SURFACE } from '@/components/layout/surfaces'
 import { cn } from '@/lib/utils'
 import { getStopPath } from '@/routes/paths'
 
@@ -34,7 +35,7 @@ export function RouteStopsViewer({ leg, highlightedStopId }: RouteStopsViewerPro
     <div
       ref={viewerRef}
       // relative: así offsetTop de cada parada se mide desde el borde del visor.
-      className="relative max-h-64 overflow-y-auto overscroll-contain rounded-xl border lg:max-h-[28rem]"
+      className={cn(SURFACE, 'relative max-h-64 overflow-y-auto overscroll-contain lg:max-h-[28rem]')}
       tabIndex={0}
       aria-label="Paradas del recorrido (deslizá para ver todas)"
     >

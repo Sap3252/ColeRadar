@@ -1,14 +1,12 @@
-import { PageHeader } from '@/components/layout/PageHeader'
 import { CurrentNoticesBanner } from '@/components/notices/CurrentNoticesBanner'
+import { NearbyStops } from '@/components/transit/NearbyStops'
 
+// El título y el acceso al planificador están en la bienvenida (HomeHero), que arma AppLayout.
 export function HomePage() {
   return (
-    <>
-      <PageHeader
-        title="ColeRadar"
-        description="Líneas, recorridos, paradas y arribos de los colectivos de Rosario."
-      />
+    <div className="space-y-6 sm:space-y-8">
+      <NearbyStops />
       <CurrentNoticesBanner />
-    </>
+    </div>
   )
 }

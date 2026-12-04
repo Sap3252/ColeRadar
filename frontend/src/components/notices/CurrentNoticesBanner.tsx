@@ -1,5 +1,7 @@
 import { MAX_LIMIT, type Notice } from '@coleradar/shared'
 import { Info, LoaderCircle, TriangleAlert } from 'lucide-react'
+import { SURFACE_LIST } from '@/components/layout/surfaces'
+import { SECTION_TITLE } from '@/components/layout/typography'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { useListNoticesQuery } from '@/services/noticesApi'
@@ -21,7 +23,7 @@ function NoticeBannerItem({ notice }: { notice: Notice }) {
 
   return (
     <li className={cn('flex gap-3 p-4', isUrgent && 'bg-destructive/5')}>
-      <Icon className={cn('mt-0.5 size-5 shrink-0', isUrgent ? 'text-destructive' : 'text-primary')} aria-hidden />
+      <Icon className={cn('mt-0.5 size-5 shrink-0', isUrgent ? 'text-destructive' : 'text-warning')} aria-hidden />
       <div className="min-w-0 space-y-1">
         <p className="flex flex-wrap items-center gap-2 font-medium">
           <span>{notice.title}</span>
@@ -61,7 +63,7 @@ export function CurrentNoticesBanner({ line }: CurrentNoticesBannerProps) {
       return <p className="text-sm text-muted-foreground">No hay avisos vigentes: el servicio funciona con normalidad.</p>
     }
     return (
-      <ul className="divide-y overflow-hidden rounded-xl border">
+      <ul className={SURFACE_LIST}>
         {data.data.map((notice) => (
           <NoticeBannerItem key={notice.id} notice={notice} />
         ))}
@@ -71,7 +73,7 @@ export function CurrentNoticesBanner({ line }: CurrentNoticesBannerProps) {
 
   return (
     <section aria-labelledby="current-notices-title" className="space-y-3">
-      <h2 id="current-notices-title" className="text-lg font-semibold">
+      <h2 id="current-notices-title" className={SECTION_TITLE}>
         Avisos vigentes
       </h2>
       {renderContent()}

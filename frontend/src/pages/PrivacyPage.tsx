@@ -1,4 +1,5 @@
 import { PageHeader } from '@/components/layout/PageHeader'
+import { SECTION_TITLE } from '@/components/layout/typography'
 
 // Política de privacidad: la pide Google para publicar "Continuar con Google" y describe qué datos guarda
 // ColeRadar. Si se empieza a guardar algo nuevo, hay que sumarlo acá y cambiar la fecha.
@@ -66,7 +67,7 @@ export function PrivacyPage() {
       <div className="space-y-6">
         {SECTIONS.map(({ title, paragraphs }) => (
           <section key={title} className="space-y-2">
-            <h2 className="text-lg font-semibold">{title}</h2>
+            <h2 className={SECTION_TITLE}>{title}</h2>
             {paragraphs.map((paragraph) => (
               <p key={paragraph} className="text-muted-foreground">
                 {paragraph}

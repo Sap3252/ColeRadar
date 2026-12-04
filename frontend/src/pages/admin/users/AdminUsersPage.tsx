@@ -7,6 +7,7 @@ import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
 import { BackLink } from '@/components/layout/BackLink'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Pagination } from '@/components/layout/Pagination'
+import { SURFACE_LIST } from '@/components/layout/surfaces'
 import { AdminUserItem } from '@/components/users/AdminUserItem'
 import { ConfirmRoleChangeModal } from '@/components/users/ConfirmRoleChangeModal'
 import { getOtherRole, ROLE_LABELS } from '@/components/users/userRoles'
@@ -49,7 +50,7 @@ export function AdminUsersPage() {
     if (data.data.length === 0) return <LoadingIndicator message="Cargando usuarios…" />
     return (
       <>
-        <ul className={cn('divide-y rounded-xl border transition-opacity', isFetching && 'opacity-60')}>
+        <ul className={cn(SURFACE_LIST, 'transition-opacity', isFetching && 'opacity-60')}>
           {data.data.map((user) => (
             <AdminUserItem
               key={user.id}

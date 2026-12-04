@@ -6,6 +6,8 @@ import { Link } from 'react-router'
 import { FormErrorAlert } from '@/components/feedback/FormErrorAlert'
 import { LoadError } from '@/components/feedback/LoadError'
 import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
+import { SURFACE_LIST } from '@/components/layout/surfaces'
+import { SECTION_TITLE } from '@/components/layout/typography'
 import { Button } from '@/components/ui/button'
 import { useCurrentLocation } from '@/hooks/useCurrentLocation'
 import { useLineByName } from '@/hooks/useLineByName'
@@ -66,7 +68,7 @@ export function NearbyStops() {
       )
     }
     return (
-      <ul className="divide-y overflow-hidden rounded-xl border">
+      <ul className={SURFACE_LIST}>
         {stops.map((stop) => (
           <NearbyStopItem key={stop.id} stop={stop} lineByName={lineByName} />
         ))}
@@ -77,7 +79,7 @@ export function NearbyStops() {
   return (
     <section aria-labelledby="nearby-stops-title" className="space-y-3">
       <div className="space-y-1">
-        <h2 id="nearby-stops-title" className="text-lg font-semibold">
+        <h2 id="nearby-stops-title" className={SECTION_TITLE}>
           Paradas cerca tuyo
         </h2>
         <p className="text-sm text-muted-foreground">Usamos tu ubicación solo para esta búsqueda: no la guardamos.</p>

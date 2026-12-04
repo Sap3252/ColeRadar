@@ -6,11 +6,13 @@ import { EmptyState } from '@/components/feedback/EmptyState'
 import { LoadError } from '@/components/feedback/LoadError'
 import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
 import { BackLink } from '@/components/layout/BackLink'
+import { PAGE_TITLE } from '@/components/layout/typography'
 import { CurrentNoticesBanner } from '@/components/notices/CurrentNoticesBanner'
 import { LineBadge } from '@/components/transit/LineBadge'
 import { getLineRouteFocus } from '@/components/transit/lineRouteFocus'
 import { LineRouteSection } from '@/components/transit/LineRouteSection'
 import { useLiveStopArrivals } from '@/hooks/useLiveStopArrivals'
+import { cn } from '@/lib/utils'
 import { getStopPath, LINE_STOP_PARAM, PATHS } from '@/routes/paths'
 import { getApiErrorMessage, getApiErrorStatus } from '@/services/apiErrors'
 import { useListNoticesQuery } from '@/services/noticesApi'
@@ -57,7 +59,7 @@ export function LinePage() {
     return (
       <div className="grid gap-6 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
         <header className="space-y-1 lg:col-start-1 lg:row-start-1">
-          <h1 className="flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-tight sm:text-3xl">
+          <h1 className={cn(PAGE_TITLE, 'flex flex-wrap items-center gap-3')}>
             Línea <LineBadge name={route.line.name} color={route.line.color} className="px-3 py-1 text-base" />
           </h1>
           <p className="text-muted-foreground">{route.line.company}</p>

@@ -1,4 +1,5 @@
 import type { LineRouteLeg, RouteDirection } from '@coleradar/shared'
+import { SECTION_TITLE } from '@/components/layout/typography'
 import { Button } from '@/components/ui/button'
 import type { BusEstimate } from './busEstimate'
 import { BusEstimateNotice } from './BusEstimateNotice'
@@ -37,7 +38,7 @@ export function LineRouteSection({
     <section aria-labelledby="route-stops-title" className={className}>
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="route-stops-title" className="text-lg font-semibold">
+          <h2 id="route-stops-title" className={SECTION_TITLE}>
             Recorrido
           </h2>
           {legs.length > 1 && (
