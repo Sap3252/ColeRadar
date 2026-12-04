@@ -20,6 +20,7 @@ export const PATHS = {
   adminNewNotice: '/admin/avisos/nuevo',
   adminEditNotice: '/admin/avisos/:id/editar',
   adminUsers: '/admin/usuarios',
+  adminSessions: '/admin/sesiones',
 } as const
 
 /** Parámetro de la URL del planificador con el id del lugar de destino. */
@@ -31,7 +32,10 @@ export const LINE_STOP_PARAM = 'parada'
 /** Parámetro del alta de aviso con la sugerencia del Ente desde la que se arma el borrador. */
 export const NOTICE_SUGGESTION_PARAM = 'sugerencia'
 
-export const getLinePath = (id: string, fromStopId?: string) => {
+/** Parámetro del listado de sesiones con el id del usuario: muestra solo las suyas. */
+export const SESSIONS_USER_PARAM = 'usuario'
+
+export const getLinePath =(id: string, fromStopId?: string) => {
   const path = generatePath(PATHS.line, { id })
   return fromStopId ? `${path}?${new URLSearchParams({ [LINE_STOP_PARAM]: fromStopId })}` : path
 }
@@ -41,5 +45,8 @@ export const getEditNoticePath = (id: string) => generatePath(PATHS.adminEditNot
 export const getNewNoticeFromSuggestionPath = (suggestionId: string) =>
   `${PATHS.adminNewNotice}?${new URLSearchParams({ [NOTICE_SUGGESTION_PARAM]: suggestionId })}`
 
-export const getPlannerPath = (destinationPlaceId: string) =>
+export const getUserSessionsPath = (userId: string) =>
+  `${PATHS.adminSessions}?${new URLSearchParams({ [SESSIONS_USER_PARAM]: userId })}`
+
+export const getPlannerPath =(destinationPlaceId: string) =>
   `${PATHS.planner}?${new URLSearchParams({ [PLANNER_DESTINATION_PARAM]: destinationPlaceId })}`

@@ -1,12 +1,16 @@
 import { ADMIN_ROLE, type AdminUser } from '@coleradar/shared'
-import { ShieldCheck, ShieldOff } from 'lucide-react'
+import { MonitorSmartphone, ShieldCheck, ShieldOff } from 'lucide-react'
+import { Link } from 'react-router'
 import { Badge } from '@/components/ui/badge'
+import { DOT_SEPARATED_LINE, DotSeparator } from '@/components/layout/DotSeparator'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+import { getUserSessionsPath } from '@/routes/paths'
 import { formatJoinedAt, ROLE_LABELS } from './userRoles'
 
 interface AdminUserItemProps {
   user: AdminUser
-  /** El admin que está usando el panel: no puede cambiarse el rol a sí mismo. */
+  /** El admin que está usando el panel: no puede cambiarse el rol a sí mismo, pero sí ver sus sesiones. */
   isCurrentUser: boolean
   onChangeRole: (user: AdminUser) => void
 }
@@ -31,17 +35,22 @@ export function AdminUserItem({ user, isCurrentUser, onChangeRole }: AdminUserIt
           <Badge variant={user.role === ADMIN_ROLE ? 'default' : 'secondary'}>{ROLE_LABELS[user.role]}</Badge>
           {isCurrentUser && <Badge variant="outline">Vos</Badge>}
         </p>
-        <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        <p className={cn(DOT_SEPARATED_LINE, 'text-sm text-muted-foreground')}>
           <span className="truncate">{user.email}</span>
-          <span aria-hidden>·</span>
+          <DotSeparator />
           <span>Se registró el {formatJoinedAt(user.createdAt)}</span>
         </p>
       </div>
-      {!isCurrentUser && (
-        <div className="flex shrink-0 gap-2">
-          <ChangeRoleButton user={user} onChangeRole={onChangeRole} />
-        </div>
-      )}
+      <div className="flex shrink-0 flex-wrap gap-2">
+        {/* También en la fila propia: sirve para ver y cerrar las sesiones de otros dispositivos. */}
+        <Button variant="outline" size="sm" asChild>
+          <Link to={getUserSessionsPath(user.id)}>
+            <MonitorSmartphone aria-hidden />
+            Ver sesiones
+          </Link>
+        </Button>
+        {!isCurrentUser && <ChangeRoleButton user={user} onChangeRole={onChangeRole} />}
+      </div>
     </li>
   )
 }
