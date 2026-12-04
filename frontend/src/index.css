@@ -1,27 +1,21 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource/barlow-condensed/800.css";
 
 /* El modo oscuro sigue la preferencia del sistema en lugar de una clase .dark. */
 @custom-variant dark (@media (prefers-color-scheme: dark));
 
+/* Barlow Condensed recuerda a los números del cartel de un colectivo: va en títulos, navegación,
+   nombres de línea y minutos. Barlow, en todo lo demás. */
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', sans-serif;
-    --color-sidebar-ring: var(--sidebar-ring);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar: var(--sidebar);
-    --color-chart-5: var(--chart-5);
-    --color-chart-4: var(--chart-4);
-    --color-chart-3: var(--chart-3);
-    --color-chart-2: var(--chart-2);
-    --color-chart-1: var(--chart-1);
+    --font-heading: 'Barlow Condensed', sans-serif;
+    --font-sans: 'Barlow', sans-serif;
     --color-ring: var(--ring);
     --color-input: var(--input);
     --color-border: var(--border);
@@ -40,6 +34,16 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
+    --color-asphalt: var(--asphalt);
+    --color-asphalt-foreground: var(--asphalt-foreground);
+    --color-signal: var(--signal);
+    --color-signal-foreground: var(--signal-foreground);
+    --color-warning: var(--warning);
+    --color-line-default: var(--line-default);
+    --color-line-red: var(--line-red);
+    --color-line-green: var(--line-green);
+    --color-line-black: var(--line-black);
+    --color-line-black-foreground: var(--line-black-foreground);
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
@@ -49,74 +53,65 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Paleta cerrada: estos son todos los colores de la app (ver la guía de diseño). */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
+    --background: #e8ecef;
+    --foreground: #1b2530;
+    --card: #ffffff;
+    --card-foreground: #1b2530;
+    --popover: #ffffff;
+    --popover-foreground: #1b2530;
+    --primary: #1b2530;
+    --primary-foreground: #ffffff;
+    --secondary: #e8ecef;
+    --secondary-foreground: #1b2530;
+    --muted: #e8ecef;
+    --muted-foreground: #5c6873;
+    --accent: #e8ecef;
+    --accent-foreground: #1b2530;
+    --destructive: #d7262e;
+    --border: #dde3e8;
+    --input: #8a96a1;
+    --ring: #0f67a3;
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    /* Asfalto: encabezado, panel del próximo colectivo y botón del asistente. */
+    --asphalt: #1b2530;
+    --asphalt-foreground: #ffffff;
+    /* Ámbar de letrero: minutos, datos en tiempo real y lo activo. Nunca como texto sobre fondo claro. */
+    --signal: #ffb61d;
+    --signal-foreground: #1b2530;
+    --warning: #b07700;
+    /* Colores con que la Municipalidad identifica las líneas. */
+    --line-default: #0f67a3;
+    --line-red: #d7262e;
+    --line-green: #1e8449;
+    --line-black: #1b2530;
+    --line-black-foreground: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --background: #0e1419;
+    --foreground: #e8ecef;
+    --card: #161e26;
+    --card-foreground: #e8ecef;
+    --popover: #161e26;
+    --popover-foreground: #e8ecef;
+    --primary: #e8ecef;
+    --primary-foreground: #1b2530;
+    --secondary: #1f2b38;
+    --secondary-foreground: #e8ecef;
+    --muted: #1f2b38;
+    --muted-foreground: #9aa6b1;
+    --accent: #1f2b38;
+    --accent-foreground: #e8ecef;
+    --destructive: #ff6b70;
+    --border: #2e3a46;
+    --input: #5c6873;
+    --asphalt: #1f2b38;
+    /* Las líneas negras se invierten para que se vean sobre el fondo oscuro. */
+    --line-black: #e8ecef;
+    --line-black-foreground: #1b2530;
   }
 }
 
@@ -130,6 +125,11 @@
   html {
     @apply font-sans;
     }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+    }
 }
 
 /* Leaflet trae su propia tipografía; el mapa usa la de la app. */
@@ -139,14 +139,14 @@
 
 /* Leaflet aplica estas clases al círculo SVG de cada lugar; el CSS pisa sus colores por defecto. */
 .place-marker {
-  fill: oklch(0.546 0.245 262.881);
+  fill: var(--line-default);
   fill-opacity: 0.9;
   stroke: white;
   stroke-width: 2;
 }
 
 .place-marker--featured {
-  fill: oklch(0.769 0.188 70.08);
+  fill: var(--signal);
 }
 
 /* Tramos del viaje en el planificador: colectivo y bici en línea llena, caminata punteada. */
@@ -158,15 +158,15 @@
 }
 
 .trip-leg--bus {
-  stroke: oklch(0.546 0.245 262.881);
+  stroke: var(--line-default);
 }
 
 .trip-leg--bike {
-  stroke: oklch(0.627 0.194 149.214);
+  stroke: var(--line-green);
 }
 
 .trip-leg--walk {
-  stroke: oklch(0.446 0.03 256.802);
+  stroke: #5c6873;
   stroke-width: 4;
   stroke-dasharray: 1 8;
 }
@@ -174,7 +174,7 @@
 .trip-stop {
   fill: white;
   fill-opacity: 1;
-  stroke: oklch(0.546 0.245 262.881);
+  stroke: var(--line-default);
   stroke-width: 3;
 }
 
@@ -185,15 +185,15 @@
 }
 
 .trip-endpoint--origin {
-  fill: oklch(0.205 0 0);
+  fill: #1b2530;
 }
 
 .trip-endpoint--destination {
-  fill: oklch(0.577 0.245 27.325);
+  fill: var(--line-red);
 }
 /* Recorrido de una línea y sus paradas, en la ficha de cada línea. */
 .line-route {
-  stroke: oklch(0.546 0.245 262.881);
+  stroke: var(--line-default);
   stroke-width: 5;
   stroke-opacity: 0.85;
   stroke-linecap: round;
@@ -203,12 +203,12 @@
 .line-stop {
   fill: white;
   fill-opacity: 1;
-  stroke: oklch(0.546 0.245 262.881);
+  stroke: var(--line-default);
   stroke-width: 1.5;
 }
 
 .line-stop--highlighted {
-  fill: oklch(0.546 0.245 262.881);
+  fill: var(--line-default);
   stroke: white;
   stroke-width: 3;
 }
@@ -223,15 +223,15 @@
   justify-content: center;
   border: 2px solid white;
   border-radius: 50%;
-  background: var(--destructive);
+  background: var(--line-red);
   color: white;
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
 }
 
-/* Posición estimada del próximo colectivo: etiqueta naranja (distinta de las paradas) con una onda
+/* Posición estimada del próximo colectivo: etiqueta ámbar (distinta de las paradas) con una onda
    que se expande detrás, para indicar que la posición es aproximada. */
 .bus-estimate {
-  --bus-estimate-color: oklch(0.705 0.213 47.604);
+  --bus-estimate-color: var(--signal);
   position: relative;
 }
 
@@ -247,7 +247,7 @@
   border: 2px solid white;
   border-radius: 999px;
   background: var(--bus-estimate-color);
-  color: white;
+  color: var(--signal-foreground);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
