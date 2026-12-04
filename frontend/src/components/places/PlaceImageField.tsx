@@ -36,7 +36,7 @@ export function PlaceImageField({ control, trigger }: PlaceImageFieldProps) {
   const handleRemove = () => {
     fileField.onChange(null)
     showSelectedFile(null)
-    savedUrlField.onChange(undefined)
+    savedUrlField.onChange(null)
     // El input de archivo no se controla desde React: se vacía a mano para poder elegir el mismo de nuevo.
     if (inputRef.current) inputRef.current.value = ''
   }

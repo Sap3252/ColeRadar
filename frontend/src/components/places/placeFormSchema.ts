@@ -23,14 +23,19 @@ function splitAliases(text: string): string[] {
     .filter(Boolean)
 }
 
-const { aliases, category } = createPlaceSchema.shape
+const { aliases, category, imageUrl } = createPlaceSchema.shape
 
 // Mismas reglas que el backend, adaptadas a lo que manda el formulario:
 // los alias se escriben en un solo campo y la categoría arranca vacía hasta que se elige.
 // imageUrl es la imagen ya guardada, e imageFile, la que se eligió para reemplazarla: se sube al guardar.
+// Al quitar la imagen, imageUrl queda en null: react-hook-form toma undefined como "volver al valor inicial".
 export const placeFormSchema = createPlaceSchema.extend({
   aliases: z.string().transform(splitAliases).pipe(aliases.unwrap()),
   category: z.string().min(1, 'Elegí una categoría').pipe(category),
+  imageUrl: imageUrl
+    .unwrap()
+    .nullish()
+    .transform((url) => url ?? undefined),
   imageFile: imageFileSchema.nullable(),
 })
 
