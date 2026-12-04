@@ -1,10 +1,11 @@
 import type {
   CreatePlaceInput,
   PaginatedResponse,
+  PaginationQuery,
   Place,
   UpdatePlaceInput,
 } from '@coleradar/shared';
-import { isValidObjectId, mongo, type QueryFilter } from 'mongoose';
+import { isValidObjectId, mongo, type QueryFilter, type SortOrder } from 'mongoose';
 import { HttpError } from '../../utils/HttpError.js';
 import { deleteImage } from '../uploads/upload.service.js';
 import { NAME_COLLATION, PlaceModel, type PlaceDocument } from './place.model.js';
@@ -12,10 +13,15 @@ import type { ListPlacesQuery } from './place.schema.js';
 
 const NOT_FOUND_MESSAGE = 'Lugar no encontrado';
 const DUPLICATE_NAME_MESSAGE = 'Ya existe un lugar con ese nombre';
+// El índice único solo cuenta los activos: mientras estuvo de baja, otro pudo ocupar el nombre.
+const RESTORE_DUPLICATE_NAME_MESSAGE =
+  'Ya hay un lugar activo con ese nombre. Para recuperar este, primero cambiale el nombre al otro';
 const DUPLICATE_KEY_ERROR_CODE = 11000;
 
 // Primero los destacados y, dentro de cada grupo, por nombre.
 const LIST_ORDER = { featured: -1, name: 1 } as const;
+// Los dados de baja hace menos tiempo, primero: la baja actualiza updatedAt.
+const DEACTIVATED_ORDER = { updatedAt: -1 } as const;
 
 /** Convierte el documento de Mongo en el formato de la API acordado en shared. */
 function toPlace(place: PlaceDocument): Place {
@@ -86,37 +92,50 @@ function isDuplicateKeyError(error: unknown): boolean {
 }
 
 /** Guarda el lugar; si el índice único rechaza el nombre, responde 409 en lugar de 500. */
-async function savePlace(place: PlaceDocument): Promise<PlaceDocument> {
+async function savePlace(place: PlaceDocument, duplicateNameMessage = DUPLICATE_NAME_MESSAGE): Promise<PlaceDocument> {
   try {
     return await place.save();
   } catch (error) {
-    if (isDuplicateKeyError(error)) throw new HttpError(409, DUPLICATE_NAME_MESSAGE);
+    if (isDuplicateKeyError(error)) throw new HttpError(409, duplicateNameMessage);
     throw error;
   }
 }
 
-/** Un lugar dado de baja se trata igual que uno que no existe. */
-async function findActivePlace(id: string): Promise<PlaceDocument> {
+/** Busca el lugar solo entre los activos o solo entre los dados de baja; si no está ahí, es un 404. */
+async function findPlaceByStatus(id: string, active: boolean): Promise<PlaceDocument> {
   if (!isValidObjectId(id)) throw new HttpError(404, NOT_FOUND_MESSAGE);
 
-  const place = await PlaceModel.findOne({ _id: id, active: true });
+  const place = await PlaceModel.findOne({ _id: id, active });
   if (!place) throw new HttpError(404, NOT_FOUND_MESSAGE);
   return place;
 }
 
-export async function listPlaces(query: ListPlacesQuery): Promise<PaginatedResponse<Place>> {
-  const { page, limit } = query;
-  const filter = buildListFilter(query);
+/** Salvo para recuperarlo o borrarlo, un lugar dado de baja se trata igual que uno que no existe. */
+const findActivePlace = (id: string) => findPlaceByStatus(id, true);
+
+async function findPlacesPage(
+  filter: QueryFilter<PlaceDocument>,
+  order: Record<string, SortOrder>,
+  { page, limit }: PaginationQuery,
+): Promise<PaginatedResponse<Place>> {
   const [places, total] = await Promise.all([
     PlaceModel.find(filter)
       .collation(NAME_COLLATION)
-      .sort(LIST_ORDER)
+      .sort(order)
       .skip((page - 1) * limit)
       .limit(limit),
     PlaceModel.countDocuments(filter),
   ]);
 
   return { data: places.map(toPlace), page, limit, total, totalPages: Math.ceil(total / limit) };
+}
+
+export async function listPlaces(query: ListPlacesQuery): Promise<PaginatedResponse<Place>> {
+  return findPlacesPage(buildListFilter(query), LIST_ORDER, query);
+}
+
+export async function listDeactivatedPlaces(query: PaginationQuery): Promise<PaginatedResponse<Place>> {
+  return findPlacesPage({ active: false }, DEACTIVATED_ORDER, query);
 }
 
 export async function getPlace(id: string): Promise<Place> {
@@ -174,6 +193,13 @@ export async function deactivatePlace(id: string): Promise<void> {
   const place = await findActivePlace(id);
   place.set({ active: false });
   await place.save();
+}
+
+/** Deshace la baja lógica: el lugar vuelve a verse con todos sus datos, imagen incluida. */
+export async function restorePlace(id: string): Promise<Place> {
+  const place = await findPlaceByStatus(id, false);
+  place.set({ active: true });
+  return toPlace(await savePlace(place, RESTORE_DUPLICATE_NAME_MESSAGE));
 }
 
 /**

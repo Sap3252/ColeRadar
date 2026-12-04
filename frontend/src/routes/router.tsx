@@ -6,6 +6,7 @@ import { AdminNoticesPage } from '@/pages/admin/notices/AdminNoticesPage'
 import { EditNoticePage } from '@/pages/admin/notices/EditNoticePage'
 import { NewNoticePage } from '@/pages/admin/notices/NewNoticePage'
 import { AdminPlacesPage } from '@/pages/admin/places/AdminPlacesPage'
+import { DeactivatedPlacesPage } from '@/pages/admin/places/DeactivatedPlacesPage'
 import { EditPlacePage } from '@/pages/admin/places/EditPlacePage'
 import { NewPlacePage } from '@/pages/admin/places/NewPlacePage'
 import { AdminSessionsPage } from '@/pages/admin/sessions/AdminSessionsPage'
@@ -51,6 +52,7 @@ export const router = createBrowserRouter([
           { path: PATHS.adminPlaces, element: <AdminPlacesPage /> },
           { path: PATHS.adminNewPlace, element: <NewPlacePage /> },
           { path: PATHS.adminEditPlace, element: <EditPlacePage /> },
+          { path: PATHS.adminDeactivatedPlaces, element: <DeactivatedPlacesPage /> },
           { path: PATHS.adminNotices, element: <AdminNoticesPage /> },
           { path: PATHS.adminNewNotice, element: <NewNoticePage /> },
           { path: PATHS.adminEditNotice, element: <EditNoticePage /> },

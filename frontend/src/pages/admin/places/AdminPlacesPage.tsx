@@ -1,5 +1,5 @@
 import { DEFAULT_LIMIT, type Place } from '@coleradar/shared'
-import { Plus } from 'lucide-react'
+import { Archive, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
@@ -30,6 +30,17 @@ function NewPlaceButton() {
       <Link to={PATHS.adminNewPlace}>
         <Plus aria-hidden />
         Nuevo lugar
+      </Link>
+    </Button>
+  )
+}
+
+function DeactivatedPlacesButton() {
+  return (
+    <Button asChild variant="outline">
+      <Link to={PATHS.adminDeactivatedPlaces}>
+        <Archive aria-hidden />
+        Dados de baja
       </Link>
     </Button>
   )
@@ -86,7 +97,12 @@ export function AdminPlacesPage() {
       <PageHeader
         title="Lugares"
         description="Los destinos que se ven en el mapa y que usa el asistente."
-        actions={<NewPlaceButton />}
+        actions={
+          <>
+            <DeactivatedPlacesButton />
+            <NewPlaceButton />
+          </>
+        }
       />
       {renderContent()}
       <ConfirmDeleteModal
