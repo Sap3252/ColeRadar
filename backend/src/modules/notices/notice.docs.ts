@@ -4,12 +4,14 @@ import {
   MIN_PRIORITY,
   noticeLocationSchema,
   NOTICE_TYPES,
+  paginationQuerySchema,
   updateNoticeSchema,
 } from '@coleradar/shared';
 import {
   ADMIN_ONLY,
   definitionRef,
   ERROR_RESPONSES,
+  errorResponse,
   idPathParameter,
   jsonBodyParameter,
   jsonResponse,
@@ -49,6 +51,36 @@ export const noticeDocs: DocsSection = {
           201: jsonResponse('El aviso creado', definitionRef('Notice')),
           400: ERROR_RESPONSES.badRequest,
           ...ADMIN_ONLY.responses,
+        },
+      },
+    },
+    '/notices/deactivated': {
+      get: {
+        tags: [TAG],
+        summary: 'Listar avisos dados de baja',
+        description:
+          'Los que tienen baja lógica (active=false), para recuperarlos o borrarlos del todo. Los dados de baja ' +
+          'hace menos tiempo, primero.',
+        security: ADMIN_ONLY.security,
+        parameters: toQueryParameters(paginationQuerySchema),
+        responses: {
+          200: jsonResponse('Una página de avisos dados de baja', paginatedOf('Notice')),
+          400: ERROR_RESPONSES.badRequest,
+          ...ADMIN_ONLY.responses,
+        },
+      },
+    },
+    '/notices/{id}/restore': {
+      patch: {
+        tags: [TAG],
+        summary: 'Recuperar un aviso dado de baja',
+        description: 'Deshace la baja lógica: el aviso vuelve a verse tal como estaba, sin deletedAt.',
+        security: ADMIN_ONLY.security,
+        parameters: [NOTICE_ID],
+        responses: {
+          200: jsonResponse('El aviso recuperado', definitionRef('Notice')),
+          ...ADMIN_ONLY.responses,
+          404: errorResponse('El aviso no existe o no está dado de baja'),
         },
       },
     },

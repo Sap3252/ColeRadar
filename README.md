@@ -25,7 +25,7 @@ Trabajo Práctico Final de Metodologías y Desarrollos Web (UAI, Turno Mañana, 
 
 ### Panel de administración (solo rol `admin`)
 
-- **Avisos y lugares:** CRUD con paginación, validación en el formulario y modal de confirmación antes de eliminar, con baja lógica o física. Los lugares dados de baja tienen su propia lista, desde donde se recuperan o se eliminan definitivamente. Cada lugar puede tener una imagen, que se sube a Cloudflare R2.
+- **Avisos y lugares:** CRUD con paginación, validación en el formulario y modal de confirmación antes de eliminar, con baja lógica o física. Los avisos y lugares dados de baja tienen su propia lista, desde donde se recuperan o se eliminan definitivamente. Cada lugar puede tener una imagen, que se sube a Cloudflare R2.
 - **Novedades del Ente de la Movilidad:** el backend lee los desvíos que publica el Ente y Claude arma un borrador de aviso con cada uno. El admin lo revisa y lo publica: nada se publica solo.
 - **Posibles desvíos:** las paradas que los usuarios marcaron con "¿Pasó el colectivo?", para confirmarlas con un aviso.
 - **Usuarios:** listado paginado y cambio de rol entre `user` y `admin`. Nadie puede cambiar su propio rol.
@@ -85,7 +85,7 @@ Los dos integrantes tienen Pull Requests propios en cada uno.
 | `featured` | booleano | destacado en la vista pública |
 | `active` | booleano | baja lógica |
 
-En los dos modelos, `DELETE /api/<recurso>/:id` hace la baja lógica (`active = false`) y `DELETE /api/<recurso>/:id?hard=true` la física. La baja física de un lugar también borra su imagen de R2; la lógica la conserva, porque el lugar se puede recuperar con `PATCH /api/places/:id/restore`.
+En los dos modelos, `DELETE /api/<recurso>/:id` hace la baja lógica (`active = false`) y `DELETE /api/<recurso>/:id?hard=true` la física. La baja física de un lugar también borra su imagen de R2; la lógica la conserva, porque el lugar se puede recuperar. Los dados de baja se listan con `GET /api/<recurso>/deactivated` y se recuperan con `PATCH /api/<recurso>/:id/restore`.
 
 ## Stack
 
@@ -252,7 +252,7 @@ La especificación completa, con los esquemas y las respuestas de cada endpoint,
 
 | Recurso | Endpoints | Acceso |
 |---|---|---|
-| Avisos | `GET /api/notices` · `GET /api/notices/:id` · `POST /api/notices` · `PATCH /api/notices/:id` · `DELETE /api/notices/:id[?hard=true]` | Lectura pública; escritura admin |
+| Avisos | `GET /api/notices` · `GET /api/notices/:id` · `POST /api/notices` · `PATCH /api/notices/:id` · `DELETE /api/notices/:id[?hard=true]` · `GET /api/notices/deactivated` · `PATCH /api/notices/:id/restore` | Lectura pública; escritura y dados de baja, admin |
 | Lugares | `GET /api/places` · `GET /api/places/:id` · `POST /api/places` · `PATCH /api/places/:id` · `DELETE /api/places/:id[?hard=true]` · `GET /api/places/deactivated` · `PATCH /api/places/:id/restore` | Lectura pública; escritura y dados de baja, admin |
 | Imágenes | `POST /api/uploads/images` | Admin |
 | Transporte | `GET /api/transit/lines` · `GET /api/transit/lines/:id` · `GET /api/transit/stops/near?lat=&lng=&radius=` · `GET /api/transit/stops/:id` | Público |

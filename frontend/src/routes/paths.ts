@@ -20,6 +20,7 @@ export const PATHS = {
   adminNotices: '/admin/avisos',
   adminNewNotice: '/admin/avisos/nuevo',
   adminEditNotice: '/admin/avisos/:id/editar',
+  adminDeactivatedNotices: '/admin/avisos/dados-de-baja',
   adminUsers: '/admin/usuarios',
   adminSessions: '/admin/sesiones',
 } as const

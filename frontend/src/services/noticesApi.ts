@@ -3,6 +3,7 @@ import type {
   Notice,
   NoticeLocation,
   PaginatedResponse,
+  PaginationQuery,
   UpdateNoticeInput,
 } from '@coleradar/shared'
 import { api } from './api'
@@ -35,6 +36,8 @@ interface DeleteNoticeArgs {
 
 // Cualquier alta, edición o baja vuelve a pedir los listados abiertos (el panel y el banner).
 const LIST_TAG = { type: 'Notice', id: 'LIST' } as const
+// Los dados de baja cambian solo con una baja, un borrado o una recuperación.
+const DEACTIVATED_LIST_TAG = { type: 'Notice', id: 'DEACTIVATED_LIST' } as const
 
 export const noticesApi = api.injectEndpoints({
   endpoints: (build) => ({
@@ -44,6 +47,10 @@ export const noticesApi = api.injectEndpoints({
         LIST_TAG,
         ...(result?.data.map(({ id }) => ({ type: 'Notice' as const, id })) ?? []),
       ],
+    }),
+    listDeactivatedNotices: build.query<PaginatedResponse<Notice>, Partial<PaginationQuery>>({
+      query: (params) => ({ url: '/notices/deactivated', params }),
+      providesTags: [DEACTIVATED_LIST_TAG],
     }),
     getNotice: build.query<Notice, string>({
       query: (id) => `/notices/${id}`,
@@ -59,13 +66,19 @@ export const noticesApi = api.injectEndpoints({
     }),
     deleteNotice: build.mutation<void, DeleteNoticeArgs>({
       query: ({ id, hard }) => ({ url: `/notices/${id}`, method: 'DELETE', params: { hard } }),
-      invalidatesTags: (_result, _error, { id }) => [LIST_TAG, { type: 'Notice', id }],
+      invalidatesTags: (_result, _error, { id }) => [LIST_TAG, DEACTIVATED_LIST_TAG, { type: 'Notice', id }],
+    }),
+    restoreNotice: build.mutation<Notice, string>({
+      query: (id) => ({ url: `/notices/${id}/restore`, method: 'PATCH' }),
+      invalidatesTags: (_result, _error, id) => [LIST_TAG, DEACTIVATED_LIST_TAG, { type: 'Notice', id }],
     }),
   }),
 })
 
 export const {
   useListNoticesQuery,
+  useListDeactivatedNoticesQuery,
+  useRestoreNoticeMutation,
   useGetNoticeQuery,
   useCreateNoticeMutation,
   useUpdateNoticeMutation,

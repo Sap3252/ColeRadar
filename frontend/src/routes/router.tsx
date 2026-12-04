@@ -3,6 +3,7 @@ import { createBrowserRouter } from 'react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { AdminPage } from '@/pages/admin/AdminPage'
 import { AdminNoticesPage } from '@/pages/admin/notices/AdminNoticesPage'
+import { DeactivatedNoticesPage } from '@/pages/admin/notices/DeactivatedNoticesPage'
 import { EditNoticePage } from '@/pages/admin/notices/EditNoticePage'
 import { NewNoticePage } from '@/pages/admin/notices/NewNoticePage'
 import { AdminPlacesPage } from '@/pages/admin/places/AdminPlacesPage'
@@ -56,6 +57,7 @@ export const router = createBrowserRouter([
           { path: PATHS.adminNotices, element: <AdminNoticesPage /> },
           { path: PATHS.adminNewNotice, element: <NewNoticePage /> },
           { path: PATHS.adminEditNotice, element: <EditNoticePage /> },
+          { path: PATHS.adminDeactivatedNotices, element: <DeactivatedNoticesPage /> },
           { path: PATHS.adminUsers, element: <AdminUsersPage /> },
           { path: PATHS.adminSessions, element: <AdminSessionsPage /> },
         ],
