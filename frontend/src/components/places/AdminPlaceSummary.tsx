@@ -14,7 +14,7 @@ export function AdminPlaceSummary({ place }: { place: Place }) {
       <div className="min-w-0 space-y-1">
         <p className="flex items-center gap-2 font-medium">
           <span className="truncate">{place.name}</span>
-          {place.featured && <Star className="size-4 shrink-0 fill-amber-400 text-amber-400" aria-label="Destacado" />}
+          {place.featured && <Star className="size-4 shrink-0 fill-signal text-warning" aria-label="Destacado" />}
         </p>
         <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <Badge variant="secondary">{PLACE_CATEGORY_LABELS[place.category]}</Badge>

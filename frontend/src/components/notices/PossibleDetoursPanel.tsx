@@ -3,6 +3,8 @@ import { ExternalLink, Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import { LoadError } from '@/components/feedback/LoadError'
 import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
+import { SURFACE_LIST } from '@/components/layout/surfaces'
+import { SECTION_TITLE } from '@/components/layout/typography'
 import { formatTime } from '@/components/planner/tripFormat'
 import { LineBadge } from '@/components/transit/LineBadge'
 import { Button } from '@/components/ui/button'
@@ -55,7 +57,7 @@ export function PossibleDetoursPanel() {
       return <p className="text-sm text-muted-foreground">Ningún usuario avisó de un posible desvío en la última hora.</p>
     }
     return (
-      <ul className="divide-y rounded-xl border">
+      <ul className={SURFACE_LIST}>
         {detours.map((detour) => (
           <PossibleDetourItem
             key={`${detour.stop.id}-${detour.line}`}
@@ -70,7 +72,7 @@ export function PossibleDetoursPanel() {
   return (
     <section aria-labelledby="possible-detours-title" className="mb-8 space-y-3">
       <div className="space-y-1">
-        <h2 id="possible-detours-title" className="text-lg font-semibold">
+        <h2 id="possible-detours-title" className={SECTION_TITLE}>
           Posibles desvíos avisados por usuarios
         </h2>
         <p className="text-sm text-muted-foreground">

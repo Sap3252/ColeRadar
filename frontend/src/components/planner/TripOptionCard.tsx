@@ -1,5 +1,6 @@
 import type { TripMode, TripOption } from '@coleradar/shared'
 import { ChevronDown } from 'lucide-react'
+import { SURFACE } from '@/components/layout/surfaces'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { formatDistance, formatDuration, formatTime, TRIP_MODE_ICONS, TRIP_MODE_LABELS } from './tripFormat'
@@ -27,7 +28,7 @@ export function TripOptionCard({ trip, mode, isSelected, onSelect }: TripOptionC
   ].filter(Boolean)
 
   return (
-    <article className={cn('rounded-xl border transition-colors', isSelected && 'border-primary')}>
+    <article className={cn(SURFACE, 'transition-colors', isSelected && 'ring-2 ring-primary')}>
       <button
         type="button"
         onClick={onSelect}

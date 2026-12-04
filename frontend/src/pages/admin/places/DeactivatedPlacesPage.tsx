@@ -7,6 +7,7 @@ import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
 import { BackLink } from '@/components/layout/BackLink'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Pagination } from '@/components/layout/Pagination'
+import { SURFACE_LIST } from '@/components/layout/surfaces'
 import { ConfirmDeleteModal } from '@/components/modals/ConfirmDeleteModal'
 import { DeactivatedPlaceItem } from '@/components/places/DeactivatedPlaceItem'
 import { useKeepPageInRange } from '@/hooks/useKeepPageInRange'
@@ -67,7 +68,7 @@ export function DeactivatedPlacesPage() {
     if (data.data.length === 0) return <LoadingIndicator message="Cargando lugares dados de baja…" />
     return (
       <>
-        <ul className={cn('divide-y rounded-xl border transition-opacity', isFetching && 'opacity-60')}>
+        <ul className={cn(SURFACE_LIST, 'transition-opacity', isFetching && 'opacity-60')}>
           {data.data.map((place) => (
             <DeactivatedPlaceItem
               key={place.id}

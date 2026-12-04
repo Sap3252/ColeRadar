@@ -5,8 +5,10 @@ import { EmptyState } from '@/components/feedback/EmptyState'
 import { LoadError } from '@/components/feedback/LoadError'
 import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { SURFACE } from '@/components/layout/surfaces'
 import { LineBadge } from '@/components/transit/LineBadge'
 import { Input } from '@/components/ui/input'
+import { cn } from '@/lib/utils'
 import { getLinePath } from '@/routes/paths'
 import { getApiErrorMessage } from '@/services/apiErrors'
 import { useListLinesQuery } from '@/services/transitApi'
@@ -32,7 +34,10 @@ export function LinesPage() {
           <li key={line.id}>
             <Link
               to={getLinePath(line.id)}
-              className="flex items-center gap-3 rounded-xl border p-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
+              className={cn(
+                SURFACE,
+                'flex items-center gap-3 p-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none',
+              )}
             >
               <LineBadge name={line.name} color={line.color} />
               <span className="flex-1 text-sm text-muted-foreground">{line.company}</span>

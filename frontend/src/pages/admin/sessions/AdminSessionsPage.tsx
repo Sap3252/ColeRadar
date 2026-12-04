@@ -8,6 +8,7 @@ import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
 import { BackLink } from '@/components/layout/BackLink'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Pagination } from '@/components/layout/Pagination'
+import { SURFACE_LIST } from '@/components/layout/surfaces'
 import { AdminSessionItem } from '@/components/sessions/AdminSessionItem'
 import { ConfirmRevokeSessionModal } from '@/components/sessions/ConfirmRevokeSessionModal'
 import { Button } from '@/components/ui/button'
@@ -65,7 +66,7 @@ export function AdminSessionsPage() {
     if (data.data.length === 0) return <LoadingIndicator message="Cargando sesiones…" />
     return (
       <>
-        <ul className={cn('divide-y rounded-xl border transition-opacity', isFetching && 'opacity-60')}>
+        <ul className={cn(SURFACE_LIST, 'transition-opacity', isFetching && 'opacity-60')}>
           {data.data.map((session) => (
             <AdminSessionItem key={session.id} session={session} onRevoke={setSessionToRevoke} />
           ))}

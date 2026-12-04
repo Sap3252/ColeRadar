@@ -1,4 +1,6 @@
 import { BusFront } from 'lucide-react'
+import { SURFACE } from '@/components/layout/surfaces'
+import { cn } from '@/lib/utils'
 import type { BusEstimate } from './busEstimate'
 import { formatApproximateDistance } from './formatDistance'
 
@@ -18,7 +20,7 @@ function describeBusEstimate(estimate: BusEstimate, lineName: string): string {
 /** Qué se sabe del próximo colectivo de esta línea que llega a la parada desde la que se vino. */
 export function BusEstimateNotice({ estimate, lineName }: { estimate: BusEstimate; lineName: string }) {
   return (
-    <p className="flex gap-2 rounded-xl border bg-muted/30 p-3 text-sm" role="status">
+    <p className={cn(SURFACE, 'flex gap-2 p-3 text-sm')} role="status">
       <BusFront className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
       <span>{describeBusEstimate(estimate, lineName)}</span>
     </p>

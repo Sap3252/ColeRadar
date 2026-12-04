@@ -1,6 +1,7 @@
 import type { Place } from '@coleradar/shared'
 import { MapPin, Navigation, Star } from 'lucide-react'
 import { Link } from 'react-router'
+import { SURFACE } from '@/components/layout/surfaces'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -18,8 +19,9 @@ export function PlaceCard({ place, isSelected, onShowOnMap }: PlaceCardProps) {
   return (
     <article
       className={cn(
-        'space-y-3 rounded-xl border p-4 transition-colors',
-        isSelected && 'border-primary bg-primary/5',
+        SURFACE,
+        'space-y-3 p-4 transition-colors',
+        isSelected && 'ring-2 ring-primary',
       )}
     >
       {place.imageUrl && <PlaceImage key={place.imageUrl} src={place.imageUrl} />}
@@ -27,7 +29,7 @@ export function PlaceCard({ place, isSelected, onShowOnMap }: PlaceCardProps) {
         <h2 className="flex items-start gap-2 font-medium">
           {place.name}
           {place.featured && (
-            <Star className="mt-0.5 size-4 shrink-0 fill-amber-400 text-amber-400" aria-label="Destacado" />
+            <Star className="mt-0.5 size-4 shrink-0 fill-signal text-warning" aria-label="Destacado" />
           )}
         </h2>
         <Badge variant="secondary">{PLACE_CATEGORY_LABELS[place.category]}</Badge>

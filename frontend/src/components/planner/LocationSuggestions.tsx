@@ -51,7 +51,7 @@ export function LocationSuggestions({ searchText, onSelect }: LocationSuggestion
   return (
     <ul
       aria-label="Sugerencias"
-      className={cn('divide-y rounded-lg border transition-opacity', isSearching && 'opacity-60')}
+      className={cn('divide-y rounded-lg border bg-card transition-opacity', isSearching && 'opacity-60')}
     >
       {suggestions.map(({ key, endpoint, detail, isPlace }) => {
         const Icon = isPlace ? Landmark : MapPin
