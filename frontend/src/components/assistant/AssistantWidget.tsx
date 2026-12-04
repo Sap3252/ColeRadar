@@ -2,6 +2,7 @@ import { MessageCircle, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { chatToggled, ownerChanged } from '@/app/chatSlice'
 import { useAppDispatch, useAppSelector } from '@/app/hooks'
+import { ASPHALT_SURFACE } from '@/components/layout/surfaces'
 import { Button } from '@/components/ui/button'
 import { useAuthSession } from '@/hooks/useAuthSession'
 import { cn } from '@/lib/utils'
@@ -24,7 +25,8 @@ export function AssistantWidget() {
       {isOpen && <AssistantPanel isLoggedIn={userId !== null} />}
       <Button
         className={cn(
-          'fixed right-4 bottom-4 z-[1100] size-14 rounded-full shadow-lg',
+          ASPHALT_SURFACE,
+          'fixed right-4 bottom-4 z-[1100] size-14 rounded-full text-signal shadow-lg hover:bg-asphalt/90',
           // En el celular el panel ocupa la pantalla y tiene su propio botón para cerrar.
           isOpen && 'max-sm:hidden',
         )}
