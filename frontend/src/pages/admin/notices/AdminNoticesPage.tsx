@@ -1,5 +1,5 @@
 import { DEFAULT_LIMIT, type Notice } from '@coleradar/shared'
-import { Plus } from 'lucide-react'
+import { Archive, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
@@ -32,6 +32,17 @@ function NewNoticeButton() {
       <Link to={PATHS.adminNewNotice}>
         <Plus aria-hidden />
         Nuevo aviso
+      </Link>
+    </Button>
+  )
+}
+
+function DeactivatedNoticesButton() {
+  return (
+    <Button asChild variant="outline">
+      <Link to={PATHS.adminDeactivatedNotices}>
+        <Archive aria-hidden />
+        Dados de baja
       </Link>
     </Button>
   )
@@ -89,7 +100,12 @@ export function AdminNoticesPage() {
       <PageHeader
         title="Avisos"
         description="Desvíos, cortes, refuerzos y paros. Los más urgentes aparecen primero."
-        actions={<NewNoticeButton />}
+        actions={
+          <>
+            <DeactivatedNoticesButton />
+            <NewNoticeButton />
+          </>
+        }
       />
       <NoticeSuggestionsPanel />
       <PossibleDetoursPanel />
