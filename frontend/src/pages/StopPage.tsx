@@ -13,6 +13,16 @@ import { getLinePath, PATHS } from '@/routes/paths'
 import { getApiErrorMessage, getApiErrorStatus } from '@/services/apiErrors'
 import { useGetStopQuery } from '@/services/transitApi'
 
+const CARDINAL_POINTS = new Set(['N', 'S', 'E', 'O', 'NE', 'NO', 'SE', 'SO'])
+
+/** La Municipalidad manda "OCHAVA SE": se muestra "ochava SE", con el punto cardinal en mayúsculas. */
+function formatStopCorner(description: string): string {
+  return description
+    .split(' ')
+    .map((word) => (CARDINAL_POINTS.has(word) ? word : word.toLowerCase()))
+    .join(' ')
+}
+
 export function StopPage() {
   const { id } = useParams<'id'>()
   const { data: stop, error, isLoading, refetch } = useGetStopQuery(id ?? skipToken)
@@ -31,7 +41,7 @@ export function StopPage() {
     }
     if (!id || !stop) return <LoadError message={getApiErrorMessage(error)} onRetry={refetch} />
 
-    const corner = stop.description ? ` · ${stop.description.toLowerCase()}` : ''
+    const corner = stop.description ? `, ${formatStopCorner(stop.description)}` : ''
     return (
       <div className="space-y-6">
         <PageHeader title={stop.name} description={`Parada ${stop.id}${corner}`} />
@@ -39,7 +49,11 @@ export function StopPage() {
           {stop.lines.map((lineName) => {
             const line = lineByName.get(lineName)
             return (
-              <Link key={lineName} to={line ? getLinePath(line.id) : PATHS.lines}>
+              <Link
+                key={lineName}
+                to={line ? getLinePath(line.id) : PATHS.lines}
+                className="rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+              >
                 <LineBadge name={lineName} color={line?.color} />
               </Link>
             )
