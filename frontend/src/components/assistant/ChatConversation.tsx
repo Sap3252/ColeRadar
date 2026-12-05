@@ -1,7 +1,7 @@
-import { LoaderCircle } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useAppSelector } from '@/app/hooks'
 import { useAssistantChat } from '@/hooks/useAssistantChat'
+import { AssistantBubble } from './AssistantBubble'
 import { ChatBubble } from './ChatBubble'
 import { ChatInput } from './ChatInput'
 import { ChatLocationToggle } from './ChatLocationToggle'
@@ -32,14 +32,22 @@ export function ChatConversation() {
           </ul>
         )}
         {isThinking && (
-          <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground" role="status">
-            <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-            {activity ?? DEFAULT_ACTIVITY}
-          </p>
+          <div className="mt-3 flex flex-col" role="status">
+            <AssistantBubble>
+              {/* El punto ámbar que late, como un colectivo en el radar, mientras busca la respuesta. */}
+              <span className="flex items-center gap-2 text-muted-foreground">
+                <span aria-hidden className="relative flex size-2.5 shrink-0">
+                  <span className="absolute inset-0 rounded-full bg-signal motion-safe:animate-ping" />
+                  <span className="relative size-2.5 rounded-full bg-signal" />
+                </span>
+                {activity ?? DEFAULT_ACTIVITY}
+              </span>
+            </AssistantBubble>
+          </div>
         )}
         <div ref={endRef} />
       </div>
-      <div className="flex flex-col gap-2 border-t px-4 py-3">
+      <div className="flex flex-col gap-2 border-t bg-card px-4 py-3">
         <ChatLocationToggle />
         <ChatInput onSend={ask} disabled={isThinking} />
       </div>
