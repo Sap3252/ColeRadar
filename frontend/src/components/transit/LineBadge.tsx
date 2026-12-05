@@ -17,6 +17,12 @@ const SIZE_CLASSES = {
   lg: { badge: 'items-baseline gap-1.5 px-3 py-1.5', number: 'text-4xl', variant: 'text-lg' },
 }
 
+// El md tiene ancho fijo (76 px) y a 20 px entran unos 7 caracteres, como "138 139". Los nombres más
+// largos ("RONDA CUR-SUR", "ENLACE SANTA LUCIA") van con la letra de la variante y bajan de renglón,
+// para no salirse del cartel.
+const MD_MAX_LARGE_CHARS = 7
+const MD_LONG_NAME_CLASSES = 'text-[0.8125rem] text-center whitespace-normal'
+
 // "145 133 CABIN 9": los primeros grupos que empiezan con un dígito son el número; el resto, la variante.
 const NUMBER_AND_VARIANT = /^(\d\S*(?:\s+\d\S*)*)\s+(\D.*)$/
 
@@ -50,6 +56,7 @@ interface LineBadgeProps {
 export function LineBadge({ name, color, size = 'sm', className }: LineBadgeProps) {
   const { number, variant } = splitLineName(name)
   const sizeClasses = SIZE_CLASSES[size]
+  const numberClasses = size === 'md' && number.length > MD_MAX_LARGE_CHARS ? MD_LONG_NAME_CLASSES : sizeClasses.number
 
   return (
     <span
@@ -63,7 +70,7 @@ export function LineBadge({ name, color, size = 'sm', className }: LineBadgeProp
         className,
       )}
     >
-      <span className={cn('font-bold', sizeClasses.number)}>{number}</span>
+      <span className={cn('font-bold', numberClasses)}>{number}</span>
       {/* El espacio no se ve (el cartel es flex), pero los lectores de pantalla no pegan número y variante. */}
       {variant && ' '}
       {variant && <span className={cn('font-semibold', sizeClasses.variant)}>{variant}</span>}
