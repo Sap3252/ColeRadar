@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { AuthCard } from '@/components/auth/AuthCard'
 import { GoogleSignIn } from '@/components/auth/GoogleSignIn'
 import { LoginForm } from '@/components/auth/LoginForm'
@@ -6,6 +6,8 @@ import { FieldGroup } from '@/components/ui/field'
 import { PATHS } from '@/routes/paths'
 
 export function LoginPage() {
+  const location = useLocation()
+
   return (
     <AuthCard
       title="Ingresar"
@@ -13,7 +15,12 @@ export function LoginPage() {
       footer={
         <p>
           ¿No tenés cuenta?{' '}
-          <Link to={PATHS.register} className="font-medium text-foreground underline underline-offset-4">
+          {/* Se pasa la ruta de vuelta: al registrarse se regresa adonde se estaba antes del ingreso. */}
+          <Link
+            to={PATHS.register}
+            state={location.state}
+            className="font-medium text-foreground underline underline-offset-4"
+          >
             Registrate
           </Link>
         </p>
