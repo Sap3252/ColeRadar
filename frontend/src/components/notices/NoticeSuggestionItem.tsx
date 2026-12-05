@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { getNewNoticeFromSuggestionPath } from '@/routes/paths'
 import { NOTICE_TYPE_LABELS } from './noticeLabels'
+import { NoticeLines } from './NoticeLines'
 import { formatNoticeDay } from './noticeStatus'
 
 const SOURCE_LABELS: Record<NoticeSuggestionSource, string> = {
@@ -25,29 +26,34 @@ function describeDates({ startsAt, endsAt }: NoticeSuggestion): string {
 }
 
 export function NoticeSuggestionItem({ suggestion, isDismissing, onDismiss }: NoticeSuggestionItemProps) {
-  const lines = suggestion.affectedLines.length > 0 ? suggestion.affectedLines.join(', ') : 'No detectamos líneas'
+  const hasLines = suggestion.affectedLines.length > 0
 
   return (
-    <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0 space-y-1">
-        <p className="font-medium">{suggestion.title}</p>
-        <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+    <li className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0 space-y-2">
+        <div className="space-y-1">
           <Badge variant="secondary">{NOTICE_TYPE_LABELS[suggestion.type]}</Badge>
-          <span>{describeDates(suggestion)}</span>
-          <span aria-hidden>·</span>
+          <p className="leading-snug font-semibold">{suggestion.title}</p>
+        </div>
+        {hasLines ? (
+          <NoticeLines lines={suggestion.affectedLines} />
+        ) : (
+          <p className="text-sm text-muted-foreground">No detectamos líneas</p>
+        )}
+        <div className="space-y-1 text-sm text-muted-foreground">
+          <p className="tabular-nums">{describeDates(suggestion)}</p>
           <a
             href={suggestion.sourceUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
+            className="inline-flex items-center gap-1 rounded-sm underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {SOURCE_LABELS[suggestion.source]}
-            <ExternalLink className="size-3.5" aria-hidden />
+            <ExternalLink className="size-4" aria-hidden />
           </a>
-        </p>
-        <p className="text-sm text-muted-foreground">Líneas: {lines}</p>
+        </div>
       </div>
-      <div className="flex shrink-0 gap-2">
+      <div className="flex shrink-0 flex-wrap gap-2">
         <Button asChild size="sm">
           <Link to={getNewNoticeFromSuggestionPath(suggestion.id)}>
             <FilePlus2 aria-hidden />

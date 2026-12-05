@@ -3,11 +3,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { FormErrorAlert } from '@/components/feedback/FormErrorAlert'
+import { SURFACE } from '@/components/layout/surfaces'
 import { SubmitButton } from '@/components/forms/SubmitButton'
 import { TextField } from '@/components/forms/TextField'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
+import { cn } from '@/lib/utils'
 import { getApiErrorMessage } from '@/services/apiErrors'
 import { NOTICE_TYPE_LABELS, PRIORITY_OPTIONS } from './noticeLabels'
 import { NoticeLocationField } from './NoticeLocationField'
@@ -56,7 +58,7 @@ export function NoticeForm({
   }
 
   return (
-    <form onSubmit={handleSubmit(submit)} noValidate>
+    <form onSubmit={handleSubmit(submit)} noValidate className={cn(SURFACE, 'p-4 sm:p-6')}>
       <FieldGroup>
         {serverError && <FormErrorAlert message={serverError} />}
         <TextField
