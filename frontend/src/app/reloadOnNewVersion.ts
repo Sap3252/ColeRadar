@@ -28,11 +28,12 @@ function saveLastReload(time: number) {
 
 /** Recarga la página una vez cuando falla la descarga de una pantalla porque se publicó una versión nueva. */
 export function reloadOnNewVersion() {
-  window.addEventListener('vite:preloadError', (event) => {
+  window.addEventListener('vite:preloadError', () => {
     const now = Date.now()
     if (now - readLastReload() < MIN_TIME_BETWEEN_RELOADS_MS) return
-    // Evita que se muestre la pantalla de error mientras la página se recarga.
-    event.preventDefault()
+    // No se llama a event.preventDefault(): Vite haría que el import devuelva undefined y la pantalla fallaría
+    // con un error confuso ("Cannot read properties of undefined"). Así falla con el error real y, mientras
+    // la página se recarga, se ve RouteErrorPage.
     saveLastReload(now)
     window.location.reload()
   })
