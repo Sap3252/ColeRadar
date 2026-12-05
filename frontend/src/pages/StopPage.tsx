@@ -8,20 +8,11 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { LineBadge } from '@/components/transit/LineBadge'
 import { StopArrivals } from '@/components/transit/StopArrivals'
 import { StopSearchForm } from '@/components/transit/StopSearchForm'
+import { describeStop } from '@/components/transit/stopFormat'
 import { useLineByName } from '@/hooks/useLineByName'
 import { getLinePath, PATHS } from '@/routes/paths'
 import { getApiErrorMessage, getApiErrorStatus } from '@/services/apiErrors'
 import { useGetStopQuery } from '@/services/transitApi'
-
-const CARDINAL_POINTS = new Set(['N', 'S', 'E', 'O', 'NE', 'NO', 'SE', 'SO'])
-
-/** La Municipalidad manda "OCHAVA SE": se muestra "ochava SE", con el punto cardinal en mayúsculas. */
-function formatStopCorner(description: string): string {
-  return description
-    .split(' ')
-    .map((word) => (CARDINAL_POINTS.has(word) ? word : word.toLowerCase()))
-    .join(' ')
-}
 
 export function StopPage() {
   const { id } = useParams<'id'>()
@@ -41,10 +32,9 @@ export function StopPage() {
     }
     if (!id || !stop) return <LoadError message={getApiErrorMessage(error)} onRetry={refetch} />
 
-    const corner = stop.description ? `, ${formatStopCorner(stop.description)}` : ''
     return (
       <div className="space-y-6">
-        <PageHeader title={stop.name} description={`Parada ${stop.id}${corner}`} />
+        <PageHeader title={stop.name} description={describeStop(stop)} />
         <section aria-label="Líneas que pasan por la parada" className="flex flex-wrap gap-2">
           {stop.lines.map((lineName) => {
             const line = lineByName.get(lineName)

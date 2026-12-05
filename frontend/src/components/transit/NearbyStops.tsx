@@ -3,39 +3,41 @@ import { skipToken } from '@reduxjs/toolkit/query'
 import { ChevronRight, LocateFixed, LoaderCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { EmptyState } from '@/components/feedback/EmptyState'
 import { FormErrorAlert } from '@/components/feedback/FormErrorAlert'
 import { LoadError } from '@/components/feedback/LoadError'
 import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
-import { SURFACE_LIST } from '@/components/layout/surfaces'
+import { SURFACE, SURFACE_LIST } from '@/components/layout/surfaces'
 import { SECTION_TITLE } from '@/components/layout/typography'
 import { Button } from '@/components/ui/button'
 import { useCurrentLocation } from '@/hooks/useCurrentLocation'
 import { useLineByName } from '@/hooks/useLineByName'
+import { cn } from '@/lib/utils'
 import { getStopPath } from '@/routes/paths'
 import { getApiErrorMessage } from '@/services/apiErrors'
 import { useGetNearbyStopsQuery } from '@/services/transitApi'
 import { formatDistance } from './formatDistance'
 import { LineBadge } from './LineBadge'
+import { describeStop } from './stopFormat'
 
 /** Hasta dónde se buscan paradas: unas 5 cuadras. */
 const NEARBY_RADIUS_METERS = 500
 
 function NearbyStopItem({ stop, lineByName }: { stop: NearbyStop; lineByName: Map<string, Line> }) {
-  const corner = stop.description ? ` · ${stop.description.toLowerCase()}` : ''
-
   return (
     <li>
       <Link
         to={getStopPath(stop.id)}
-        className="flex items-center gap-3 p-4 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
+        className="flex items-center gap-3 px-4 py-3.5 hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
       >
-        <div className="min-w-0 flex-1 space-y-1">
-          <p className="font-medium">{stop.name}</p>
-          <p className="text-sm text-muted-foreground">
-            a {formatDistance(stop.distanceMeters)} · parada {stop.id}
-            {corner}
-          </p>
-          <div className="flex flex-wrap gap-1.5 pt-1">
+        <div className="min-w-0 flex-1 space-y-2">
+          <div>
+            <p className="leading-snug font-semibold">{stop.name}</p>
+            <p className="text-sm text-muted-foreground tabular-nums">
+              {describeStop(stop)}, a {formatDistance(stop.distanceMeters)}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
             {stop.lines.map((line) => (
               <LineBadge key={line} name={line} color={lineByName.get(line)?.color} />
             ))}
@@ -58,13 +60,20 @@ export function NearbyStops() {
 
   const renderResults = () => {
     if (!location) return null
-    if (isFetching) return <LoadingIndicator message="Buscando paradas cerca tuyo…" />
+    if (isFetching) {
+      return (
+        <div className={cn(SURFACE, 'p-4')}>
+          <LoadingIndicator message="Buscando paradas cerca tuyo…" />
+        </div>
+      )
+    }
     if (error || !stops) return <LoadError message={getApiErrorMessage(error)} onRetry={refetch} />
     if (stops.length === 0) {
       return (
-        <p className="text-sm text-muted-foreground">
-          No hay paradas a menos de {NEARBY_RADIUS_METERS} metros de donde estás.
-        </p>
+        <EmptyState
+          title="No hay paradas cerca tuyo"
+          description={`No encontramos paradas a menos de ${NEARBY_RADIUS_METERS} metros. Buscá la parada por su número.`}
+        />
       )
     }
     return (
@@ -85,7 +94,7 @@ export function NearbyStops() {
         <p className="text-sm text-muted-foreground">Usamos tu ubicación solo para esta búsqueda: no la guardamos.</p>
       </div>
       <Button variant="outline" onClick={() => locate(setLocation)} disabled={isLocating}>
-        {isLocating ? <LoaderCircle className="animate-spin" aria-hidden /> : <LocateFixed aria-hidden />}
+        {isLocating ? <LoaderCircle className="animate-spin motion-reduce:animate-none" aria-hidden /> : <LocateFixed aria-hidden />}
         {location ? 'Actualizar mi ubicación' : 'Usar mi ubicación'}
       </Button>
       {locationError && <FormErrorAlert message={locationError} />}
