@@ -9,9 +9,10 @@ const LINE_COLOR_CLASSES: Record<string, string> = {
 }
 const DEFAULT_COLOR_CLASS = 'bg-line-default text-white'
 
-// sm en listas, md (número arriba y variante abajo, de ancho fijo) en el radar, lg en el panel del
-// próximo colectivo.
+// xs dentro de un texto (las respuestas del asistente), sm en listas, md (número arriba y variante abajo,
+// de ancho fijo) en el radar, lg en el panel del próximo colectivo.
 const SIZE_CLASSES = {
+  xs: { badge: 'items-baseline gap-1 px-1.5 py-px', number: 'text-base', variant: 'text-xs' },
   sm: { badge: 'items-baseline gap-1 px-2 py-0.5', number: 'text-lg', variant: 'text-sm' },
   md: { badge: 'w-19 flex-col items-center px-1.5 py-1', number: 'text-xl', variant: 'text-[0.8125rem]' },
   lg: { badge: 'items-baseline gap-1.5 px-3 py-1.5', number: 'text-4xl', variant: 'text-lg' },
