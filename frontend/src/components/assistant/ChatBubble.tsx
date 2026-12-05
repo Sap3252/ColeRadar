@@ -1,5 +1,6 @@
 import type { ChatEntry } from '@/app/chatSlice'
 import { cn } from '@/lib/utils'
+import { AssistantAnswer } from './AssistantAnswer'
 import { AssistantBubble } from './AssistantBubble'
 import { CHAT_BUBBLE } from './chatBubbleStyles'
 
@@ -18,7 +19,8 @@ export function ChatBubble({ role, text, isError = false }: Omit<ChatEntry, 'id'
     <li className="flex flex-col">
       <AssistantBubble isError={isError}>
         <span className="sr-only">Asistente: </span>
-        {text}
+        {/* Los errores son mensajes de la app, no respuestas: van sin carteles. */}
+        {isError ? text : <AssistantAnswer text={text} />}
       </AssistantBubble>
     </li>
   )
