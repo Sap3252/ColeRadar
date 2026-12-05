@@ -47,12 +47,12 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
           rows={1}
           aria-label="Tu pregunta"
           placeholder="Preguntá algo, por ejemplo: ¿cuándo pasa el 101?"
-          className="max-h-32 min-h-10 resize-none"
+          className="max-h-32 min-h-10 resize-none rounded-xl"
           aria-invalid={errors.message ? true : undefined}
           onKeyDown={handleKeyDown}
           {...register('message')}
         />
-        <Button type="submit" size="icon-lg" aria-label="Enviar la pregunta" disabled={disabled}>
+        <Button type="submit" size="icon-lg" className="rounded-full" aria-label="Enviar la pregunta" disabled={disabled}>
           <SendHorizontal />
         </Button>
       </div>
