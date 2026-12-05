@@ -12,6 +12,7 @@ import { getAnthropicClient } from '../../config/anthropic.js';
 import { HttpError } from '../../utils/HttpError.js';
 import { buildContextNote, SYSTEM_PROMPT } from './chatPrompt.js';
 import { getBackendTool, TOOL_DEFINITIONS } from './chatTools.js';
+import { hasLeakedToolMarkup, stripLeakedToolMarkup } from './leakedToolMarkup.js';
 import { isTranscriptSigned, signTranscript } from './transcriptSignature.js';
 
 // El agente del asistente (RF-14): consulta a Claude con las herramientas, ejecuta las del backend y,
@@ -35,6 +36,7 @@ const TOO_LONG_MESSAGE = 'La respuesta me salió demasiado larga. ¿Me lo pregun
 const TOO_MANY_STEPS_MESSAGE =
   'Di muchas vueltas y no llegué a una respuesta. ¿Me lo preguntás de otra forma, con una esquina o un lugar concreto?';
 const EMPTY_ANSWER_MESSAGE = 'No supe qué responder. ¿Me lo preguntás de otra forma?';
+const UNFINISHED_LOOKUP_MESSAGE = 'Me trabé buscando eso. ¿Me lo preguntás de nuevo?';
 const TOOL_FAILED_MESSAGE = 'La herramienta falló por un error interno. Probá de nuevo en un rato.';
 const ABANDONED_TOOL_MESSAGE = 'El usuario hizo otra pregunta antes de que terminara esta consulta.';
 const TOOL_RESULTS_MISMATCH_MESSAGE = 'Los resultados no corresponden a las herramientas que pidió el asistente';
@@ -42,6 +44,8 @@ const INVALID_CONVERSATION_MESSAGE = 'No pudimos seguir esta conversación. Empe
 const INVALID_KEY_MESSAGE = 'El asistente no está disponible: la clave de Anthropic no es válida.';
 const BUSY_MESSAGE = 'El asistente está con mucha demanda. Probá de nuevo en un minuto.';
 const UNAVAILABLE_MESSAGE = 'El asistente no responde en este momento. Probá de nuevo en un rato.';
+
+const TOOL_NAMES: ReadonlySet<string> = new Set(TOOL_DEFINITIONS.map(({ name }) => name));
 
 const isToolUse = (block: ContentBlock): block is ToolUseBlock => block.type === 'tool_use';
 
@@ -180,11 +184,18 @@ async function runBackendTool({ id, name, input }: ToolUseBlock): Promise<ToolRe
 const toBrowserCall = ({ id, name, input }: ToolUseBlock): ChatToolCall | null =>
   isBrowserToolName(name) ? { id, name, input } : null;
 
-const getAnswerText = (content: ContentBlock[]) =>
-  content
+function getAnswerText({ content, model }: Anthropic.Beta.BetaMessage): string {
+  const text = content
     .flatMap((block) => (block.type === 'text' ? [block.text] : []))
     .join('\n\n')
-    .trim() || EMPTY_ANSWER_MESSAGE;
+    .trim();
+  if (!text) return EMPTY_ANSWER_MESSAGE;
+  if (!hasLeakedToolMarkup(text)) return text;
+
+  // El modelo queda en el log: con fallbacks, la respuesta puede venir de otro modelo que no es MODEL.
+  console.warn(`Claude (${model}) escribió un pedido de herramienta como texto; se limpió antes de responder.`);
+  return stripLeakedToolMarkup(text, TOOL_NAMES) ?? UNFINISHED_LOOKUP_MESSAGE;
+}
 
 /** Cómo terminó la vuelta del agente: el historial se firma después, en chat(). */
 type AgentResult = Omit<ChatResponse, 'signature'>;
@@ -205,7 +216,7 @@ async function runAgent(messages: MessageParam[]): Promise<AgentResult> {
     // Se guarda la respuesta entera, con el razonamiento: Claude lo necesita igual en la consulta siguiente.
     messages.push({ role: 'assistant', content: response.content });
     const toolUses = response.content.filter(isToolUse);
-    if (toolUses.length === 0) return answer(messages, getAnswerText(response.content));
+    if (toolUses.length === 0) return answer(messages, getAnswerText(response));
 
     const browserCalls = toolUses.flatMap((toolUse) => toBrowserCall(toolUse) ?? []);
     const backendUses = toolUses.filter(({ name }) => !isBrowserToolName(name));
