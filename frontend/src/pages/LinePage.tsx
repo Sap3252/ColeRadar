@@ -9,6 +9,7 @@ import { BackLink } from '@/components/layout/BackLink'
 import { PAGE_TITLE } from '@/components/layout/typography'
 import { CurrentNoticesBanner } from '@/components/notices/CurrentNoticesBanner'
 import { LineBadge } from '@/components/transit/LineBadge'
+import { formatCompany } from '@/components/transit/lineFormat'
 import { getLineRouteFocus } from '@/components/transit/lineRouteFocus'
 import { LineRouteSection } from '@/components/transit/LineRouteSection'
 import { useLiveStopArrivals } from '@/hooks/useLiveStopArrivals'
@@ -60,9 +61,9 @@ export function LinePage() {
       <div className="grid gap-6 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
         <header className="space-y-1 lg:col-start-1 lg:row-start-1">
           <h1 className={cn(PAGE_TITLE, 'flex flex-wrap items-center gap-3')}>
-            Línea <LineBadge name={route.line.name} color={route.line.color} className="px-3 py-1 text-base" />
+            Línea <LineBadge name={route.line.name} color={route.line.color} size="lg" />
           </h1>
-          <p className="text-muted-foreground">{route.line.company}</p>
+          <p className="text-muted-foreground">{formatCompany(route.line.company)}</p>
         </header>
         {leg && (
           <section
@@ -81,7 +82,6 @@ export function LinePage() {
         )}
         {leg && (
           <LineRouteSection
-            lineName={route.line.name}
             legs={route.legs}
             leg={leg}
             highlightedStopId={highlightedStopId}

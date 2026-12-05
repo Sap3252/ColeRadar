@@ -5,10 +5,10 @@ import { EmptyState } from '@/components/feedback/EmptyState'
 import { LoadError } from '@/components/feedback/LoadError'
 import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { SURFACE } from '@/components/layout/surfaces'
+import { SURFACE_LIST } from '@/components/layout/surfaces'
 import { LineBadge } from '@/components/transit/LineBadge'
+import { formatCompany } from '@/components/transit/lineFormat'
 import { Input } from '@/components/ui/input'
-import { cn } from '@/lib/utils'
 import { getLinePath } from '@/routes/paths'
 import { getApiErrorMessage } from '@/services/apiErrors'
 import { useListLinesQuery } from '@/services/transitApi'
@@ -26,22 +26,25 @@ export function LinesPage() {
     if (isLoading) return <LoadingIndicator message="Cargando líneas…" />
     if (error || !lines) return <LoadError message={getApiErrorMessage(error)} onRetry={refetch} />
     if (visibleLines.length === 0) {
-      return <EmptyState title={`No hay ninguna línea que coincida con "${search.trim()}"`} />
+      return (
+        <EmptyState
+          title={`No hay ninguna línea que coincida con "${search.trim()}"`}
+          description="Buscala por el número, por ejemplo 143, o por el color, por ejemplo rojo."
+        />
+      )
     }
     return (
-      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className={SURFACE_LIST}>
         {visibleLines.map((line) => (
           <li key={line.id}>
             <Link
               to={getLinePath(line.id)}
-              className={cn(
-                SURFACE,
-                'flex items-center gap-3 p-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none',
-              )}
+              className="flex items-center gap-3 px-4 py-3.5 hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
             >
               <LineBadge name={line.name} color={line.color} />
-              <span className="flex-1 text-sm text-muted-foreground">{line.company}</span>
-              <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+              {/* A la derecha: los carteles tienen anchos distintos y la empresa quedaría desalineada. */}
+              <span className="flex-1 text-right text-sm text-muted-foreground">{formatCompany(line.company)}</span>
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             </Link>
           </li>
         ))}
@@ -52,8 +55,9 @@ export function LinesPage() {
   return (
     <>
       <PageHeader title="Líneas" description="Elegí una línea para ver su recorrido, sus paradas y sus avisos." />
-      <div className="space-y-4">
-        <div className="relative max-w-sm">
+      {/* Las filas son cortas (cartel y empresa): a lo ancho de la pantalla quedarían vacías. */}
+      <div className="max-w-2xl space-y-3">
+        <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
             type="search"

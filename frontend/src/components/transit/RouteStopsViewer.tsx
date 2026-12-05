@@ -48,16 +48,16 @@ export function RouteStopsViewer({ leg, highlightedStopId }: RouteStopsViewerPro
                 to={getStopPath(stop.id)}
                 aria-current={isHighlighted ? 'location' : undefined}
                 className={cn(
-                  'flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none',
-                  isHighlighted && 'bg-primary/10 hover:bg-primary/15',
+                  'flex items-center gap-3 px-4 py-3 hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset',
+                  // El mismo azul que la parada resaltada en el mapa.
+                  isHighlighted && 'bg-line-default/10 hover:bg-line-default/15',
                 )}
               >
                 <span className="w-7 shrink-0 text-right text-sm text-muted-foreground tabular-nums">{index + 1}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium">{stop.name}</span>
+                  <span className="block text-sm leading-snug font-semibold">{stop.name}</span>
                   <span className="block text-xs text-muted-foreground">
-                    Parada {stop.id}
-                    {isHighlighted && ' · Tu parada'}
+                    {isHighlighted ? `Parada ${stop.id}, tu parada` : `Parada ${stop.id}`}
                   </span>
                 </span>
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
