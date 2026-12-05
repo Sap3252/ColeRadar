@@ -1,12 +1,16 @@
 import { Link, useLocation } from 'react-router'
+import { chatClosed } from '@/app/chatSlice'
+import { useAppDispatch } from '@/app/hooks'
 import { Button } from '@/components/ui/button'
 import { PATHS } from '@/routes/paths'
 import { AssistantAvatar } from './AssistantAvatar'
 import { ASSISTANT_TOPICS } from './assistantTopics'
+import { withAssistantOpen } from './assistantUrl'
 
-/** El asistente es solo para usuarios logueados: al ingresar se vuelve a la pantalla en la que estaba. */
+/** El asistente es solo para usuarios logueados: al ingresar se vuelve a la pantalla en la que estaba, con el chat abierto. */
 export function AssistantLoginPrompt() {
   const location = useLocation()
+  const dispatch = useAppDispatch()
 
   return (
     <div className="flex flex-1 flex-col justify-center gap-5 overflow-y-auto p-6">
@@ -24,7 +28,9 @@ export function AssistantLoginPrompt() {
         ))}
       </ul>
       <Button asChild size="lg">
-        <Link to={PATHS.login} state={{ from: location }}>
+        {/* Se cierra el chat, que abierto tapa la pantalla de ingreso (en el celular, casi entera), y se
+            vuelve a abrir al regresar. */}
+        <Link to={PATHS.login} state={{ from: withAssistantOpen(location) }} onClick={() => dispatch(chatClosed())}>
           Ingresar
         </Link>
       </Button>

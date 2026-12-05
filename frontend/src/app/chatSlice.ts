@@ -56,6 +56,9 @@ const chatSlice = createSlice({
     chatToggled(state) {
       state.isOpen = !state.isOpen
     },
+    chatOpened(state) {
+      state.isOpen = true
+    },
     chatClosed(state) {
       state.isOpen = false
     },
@@ -97,6 +100,7 @@ const chatSlice = createSlice({
 
 export const {
   chatToggled,
+  chatOpened,
   chatClosed,
   ownerChanged,
   conversationReset,

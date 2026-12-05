@@ -7,13 +7,15 @@ import { Button } from '@/components/ui/button'
 import { useAuthSession } from '@/hooks/useAuthSession'
 import { cn } from '@/lib/utils'
 import { AssistantPanel } from './AssistantPanel'
+import { useOpenAssistantFromUrl } from './assistantUrl'
 
 /** Botón flotante del asistente (RF-14), en todas las pantallas, y su panel. */
 export function AssistantWidget() {
   const dispatch = useAppDispatch()
   const isOpen = useAppSelector((state) => state.chat.isOpen)
-  const { session } = useAuthSession()
+  const { session, isLoading } = useAuthSession()
   const userId = session?.user.id ?? null
+  useOpenAssistantFromUrl(isLoading)
 
   // La conversación es de quien la empezó: al cerrar sesión o entrar con otra cuenta, se borra.
   useEffect(() => {
