@@ -63,7 +63,7 @@ export function PlaceImageField({ control, trigger }: PlaceImageFieldProps) {
       <FieldDescription>{IMAGE_HELP}</FieldDescription>
       <FieldError errors={[fieldState.error]} />
       {(previewUrl || fileField.value) && (
-        <Button type="button" variant="outline" size="sm" className="self-start" onClick={handleRemove}>
+        <Button type="button" variant="outline" size="sm" className="w-fit" onClick={handleRemove}>
           <Trash2 aria-hidden />
           Quitar imagen
         </Button>

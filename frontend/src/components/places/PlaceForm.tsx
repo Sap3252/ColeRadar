@@ -5,9 +5,11 @@ import { Controller, useForm } from 'react-hook-form'
 import { FormErrorAlert } from '@/components/feedback/FormErrorAlert'
 import { SubmitButton } from '@/components/forms/SubmitButton'
 import { TextField } from '@/components/forms/TextField'
+import { SURFACE } from '@/components/layout/surfaces'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { cn } from '@/lib/utils'
 import { getApiErrorMessage, getApiErrorStatus } from '@/services/apiErrors'
 import { PLACE_CATEGORY_LABELS } from './placeCategories'
 import { PlaceImageField } from './PlaceImageField'
@@ -53,7 +55,7 @@ export function PlaceForm({ defaultValues = EMPTY_PLACE_FORM, submitLabel, onSub
   }
 
   return (
-    <form onSubmit={handleSubmit(submit)} noValidate>
+    <form onSubmit={handleSubmit(submit)} noValidate className={cn(SURFACE, 'p-4 sm:p-6')}>
       <FieldGroup>
         {serverError && <FormErrorAlert message={serverError} />}
         <TextField
