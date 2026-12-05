@@ -2,10 +2,9 @@ import { ADMIN_ROLE, type AdminUser } from '@coleradar/shared'
 import { MonitorSmartphone, ShieldCheck, ShieldOff } from 'lucide-react'
 import { Link } from 'react-router'
 import { Badge } from '@/components/ui/badge'
-import { DOT_SEPARATED_LINE, DotSeparator } from '@/components/layout/DotSeparator'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
 import { getUserSessionsPath } from '@/routes/paths'
+import { UserInitials } from './UserInitials'
 import { formatJoinedAt, ROLE_LABELS } from './userRoles'
 
 interface AdminUserItemProps {
@@ -27,19 +26,26 @@ function ChangeRoleButton({ user, onChangeRole }: Pick<AdminUserItemProps, 'user
 }
 
 export function AdminUserItem({ user, isCurrentUser, onChangeRole }: AdminUserItemProps) {
+  const isAdmin = user.role === ADMIN_ROLE
+
   return (
-    <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0 space-y-1">
-        <p className="flex flex-wrap items-center gap-2 font-medium">
-          <span className="truncate">{user.name}</span>
-          <Badge variant={user.role === ADMIN_ROLE ? 'default' : 'secondary'}>{ROLE_LABELS[user.role]}</Badge>
-          {isCurrentUser && <Badge variant="outline">Vos</Badge>}
-        </p>
-        <p className={cn(DOT_SEPARATED_LINE, 'text-sm text-muted-foreground')}>
-          <span className="truncate">{user.email}</span>
-          <DotSeparator />
-          <span>Se registró el {formatJoinedAt(user.createdAt)}</span>
-        </p>
+    <li className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 gap-3">
+        <UserInitials name={user.name} />
+        <div className="min-w-0 space-y-1">
+          <p className="flex flex-wrap items-center gap-1.5">
+            <Badge variant={isAdmin ? 'default' : 'secondary'}>
+              {isAdmin && <ShieldCheck aria-hidden />}
+              {ROLE_LABELS[user.role]}
+            </Badge>
+            {isCurrentUser && <Badge variant="outline">Vos</Badge>}
+          </p>
+          <p className="leading-snug font-semibold">{user.name}</p>
+          <div className="text-sm text-muted-foreground">
+            <p className="truncate">{user.email}</p>
+            <p>Se registró el {formatJoinedAt(user.createdAt)}</p>
+          </div>
+        </div>
       </div>
       <div className="flex shrink-0 flex-wrap gap-2">
         {/* También en la fila propia: sirve para ver y cerrar las sesiones de otros dispositivos. */}
