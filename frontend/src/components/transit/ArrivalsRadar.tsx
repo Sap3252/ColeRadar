@@ -1,5 +1,6 @@
 import type { Arrival, PossibleDetour } from '@coleradar/shared'
 import { RotateCw } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { formatTime } from '@/components/planner/tripFormat'
 import { SURFACE } from '@/components/layout/surfaces'
 import { SECTION_TITLE } from '@/components/layout/typography'
@@ -33,17 +34,42 @@ function RefreshButton({ updatedAt, isFetching, onRefresh }: RefreshButtonProps)
   )
 }
 
-/** Debajo de la cabecera: dónde está la parada y cuántos minutos marca cada parte del riel. */
+// Cada marca de la escala apunta con una rayita al centro del punto que representa: la parada (16 px,
+// centro a 8 px del comienzo), un colectivo a 10 minutos (la mitad) y uno a 20 o más (22 px, centro a
+// 11 px del final).
+const SCALE_MARK_POSITIONS = {
+  start: { mark: 'left-0 items-start', tick: 'ml-[7.5px]' },
+  middle: { mark: 'left-1/2 -translate-x-1/2 items-center', tick: '' },
+  end: { mark: 'right-0 items-end', tick: 'mr-[10.5px]' },
+}
+
+interface ScaleMarkProps {
+  position: keyof typeof SCALE_MARK_POSITIONS
+  children: ReactNode
+}
+
+function ScaleMark({ position, children }: ScaleMarkProps) {
+  const classes = SCALE_MARK_POSITIONS[position]
+  return (
+    <div className={cn('absolute top-0 flex flex-col gap-0.5 whitespace-nowrap', classes.mark)}>
+      <span>{children}</span>
+      <span className={cn('h-1.5 w-px bg-muted-foreground/60', classes.tick)} />
+    </div>
+  )
+}
+
+/** Debajo de la cabecera: dónde está la parada y cuántos minutos faltan en cada parte del riel. */
 function RadarScale() {
   return (
     <div aria-hidden className={cn(RADAR_GRID, 'text-xs text-muted-foreground')}>
-      <div className="relative col-start-2">
-        <span>Parada</span>
-        <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap">{RADAR_RANGE_MINUTES / 2} min</span>
+      <div className="relative col-start-2 h-6">
+        <ScaleMark position="start">Parada</ScaleMark>
+        <ScaleMark position="middle">{RADAR_RANGE_MINUTES / 2} min</ScaleMark>
+        <ScaleMark position="end">
+          {/* En el celular el riel es angosto y "o más" se pisaría con "10 min". */}
+          {RADAR_RANGE_MINUTES} min<span className="hidden sm:inline"> o más</span>
+        </ScaleMark>
       </div>
-      {/* En el celular el riel es angosto: este texto termina al final de la fila y ocupa lo que le falte
-          del riel, en lugar de pisarse con "10 min". */}
-      <div className="flex justify-end whitespace-nowrap">{RADAR_RANGE_MINUTES} min o más</div>
     </div>
   )
 }
