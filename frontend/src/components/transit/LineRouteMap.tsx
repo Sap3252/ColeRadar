@@ -1,17 +1,14 @@
-import type { Coordinates, LineRouteLeg, Notice, RouteStop } from '@coleradar/shared'
+import type { Coordinates, LineRouteLeg, Notice } from '@coleradar/shared'
 import { divIcon, type LatLngTuple } from 'leaflet'
 import { BusFront } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { CircleMarker, Marker, Polyline, Popup, Tooltip } from 'react-leaflet'
-import { Link } from 'react-router'
+import { CircleMarker, Marker, Polyline, Tooltip } from 'react-leaflet'
 import { BaseMap } from '@/components/map/BaseMap'
 import { FitToPoints } from '@/components/map/FitToPoints'
 import { NoticeMarker } from '@/components/notices/NoticeMarker'
-import { getStopPath } from '@/routes/paths'
+import { RouteStopMarkers, StopPopup } from './RouteStopMarkers'
 
-// Chicas, para que se vea la línea del recorrido entre una parada y la siguiente.
-const STOP_RADIUS = 3
 const HIGHLIGHTED_STOP_RADIUS = 9
 const BUS_ICON_SIZE = 14
 /** Más margen que el encuadre común: las etiquetas del colectivo y de la parada ocupan lugar. */
@@ -59,15 +56,6 @@ interface BusFocus {
   points: LatLngTuple[]
 }
 
-function StopPopup({ stop }: { stop: RouteStop }) {
-  return (
-    <Popup>
-      <p className="font-medium">{stop.name}</p>
-      <Link to={getStopPath(stop.id)}>Ver próximos colectivos</Link>
-    </Popup>
-  )
-}
-
 /** Recorrido de un sentido de la línea con sus paradas; al tocar una se puede ir a sus arribos. */
 export function LineRouteMap({ leg, highlightedStopId, bus, notices }: LineRouteMapProps) {
   const path = useMemo(() => leg.path.map(toLatLng), [leg])
@@ -91,13 +79,7 @@ export function LineRouteMap({ leg, highlightedStopId, bus, notices }: LineRoute
       {/* Un solo encuadre: el tramo del colectivo si lo hay, y si no, todo el recorrido. */}
       {isFocusingBus ? <FitToPoints points={busFocus.points} padding={BUS_FIT_PADDING} /> : <FitToPoints points={path} />}
       <Polyline positions={path} className="line-route" />
-      {leg.stops
-        .filter(({ id }) => id !== highlightedStopId)
-        .map((stop) => (
-          <CircleMarker key={stop.id} center={toLatLng(stop.location)} radius={STOP_RADIUS} className="line-stop">
-            <StopPopup stop={stop} />
-          </CircleMarker>
-        ))}
+      <RouteStopMarkers leg={leg} highlightedStopId={highlightedStopId} />
       {/* Va al final para quedar dibujada por encima de las demás. */}
       {highlightedStop && (
         <CircleMarker

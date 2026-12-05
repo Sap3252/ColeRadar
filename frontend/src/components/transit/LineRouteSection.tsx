@@ -14,7 +14,6 @@ function describeLeg({ direction, stops }: LineRouteLeg): string {
 }
 
 interface LineRouteSectionProps {
-  lineName: string
   legs: LineRouteLeg[]
   /** El sentido que se muestra. */
   leg: LineRouteLeg
@@ -26,7 +25,6 @@ interface LineRouteSectionProps {
 
 /** Sección "Recorrido": selector de ida y vuelta, visor de paradas y qué se sabe del próximo colectivo. */
 export function LineRouteSection({
-  lineName,
   legs,
   leg,
   highlightedStopId,
@@ -58,11 +56,11 @@ export function LineRouteSection({
           )}
         </div>
         <p className="text-sm text-muted-foreground">
-          {describeLeg(leg)} · {leg.stops.length} paradas
+          {describeLeg(leg)}, {leg.stops.length} paradas
         </p>
         <RouteStopsViewer leg={leg} highlightedStopId={highlightedStopId} />
         {/* Debajo del visor: así, en el celular, el mapa y la parada propia entran en la pantalla. */}
-        {busEstimate && <BusEstimateNotice estimate={busEstimate} lineName={lineName} />}
+        {busEstimate && <BusEstimateNotice estimate={busEstimate} />}
       </div>
     </section>
   )
