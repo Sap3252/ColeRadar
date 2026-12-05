@@ -20,3 +20,8 @@ export const PRIORITY_OPTIONS = Array.from({ length: MAX_PRIORITY - MIN_PRIORITY
   const priority = MAX_PRIORITY - index
   return { value: String(priority), label: getPriorityLabel(priority) }
 })
+
+/** Desde esta prioridad el aviso es urgente: se resalta en rojo en lugar de ámbar. */
+const URGENT_PRIORITY = 4
+
+export const isUrgentNotice = (priority: number) => priority >= URGENT_PRIORITY

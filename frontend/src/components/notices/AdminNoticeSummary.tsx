@@ -1,7 +1,9 @@
 import type { Notice } from '@coleradar/shared'
 import { Badge } from '@/components/ui/badge'
-import { NOTICE_TYPE_LABELS } from './noticeLabels'
+import { isUrgentNotice, NOTICE_TYPE_LABELS } from './noticeLabels'
+import { NoticeLines } from './NoticeLines'
 import { formatNoticeDate, getNoticeStatus, NOTICE_STATUS_LABELS, type NoticeStatus } from './noticeStatus'
+import { NoticeTypeIcon } from './NoticeTypeIcon'
 
 const STATUS_BADGE_VARIANTS: Record<NoticeStatus, 'default' | 'outline' | 'secondary'> = {
   current: 'default',
@@ -9,13 +11,9 @@ const STATUS_BADGE_VARIANTS: Record<NoticeStatus, 'default' | 'outline' | 'secon
   finished: 'secondary',
 }
 
-function NoticeDates({ startsAt, endsAt }: Pick<Notice, 'startsAt' | 'endsAt'>) {
+function describeDates({ startsAt, endsAt }: Pick<Notice, 'startsAt' | 'endsAt'>): string {
   const end = endsAt ? `hasta ${formatNoticeDate(endsAt)}` : 'sin fecha de fin'
-  return (
-    <span>
-      Desde {formatNoticeDate(startsAt)}, {end}
-    </span>
-  )
+  return `Desde ${formatNoticeDate(startsAt)}, ${end}`
 }
 
 /** Título, estado, tipo, prioridad, líneas y fechas del aviso, como se ven en los listados del panel. */
@@ -23,20 +21,24 @@ export function AdminNoticeSummary({ notice }: { notice: Notice }) {
   const status = getNoticeStatus(notice)
 
   return (
-    <div className="min-w-0 space-y-1">
-      <p className="flex flex-wrap items-center gap-2 font-medium">
-        <span>{notice.title}</span>
-        <Badge variant={STATUS_BADGE_VARIANTS[status]}>{NOTICE_STATUS_LABELS[status]}</Badge>
-      </p>
-      <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <Badge variant="secondary">{NOTICE_TYPE_LABELS[notice.type]}</Badge>
-        <span>Prioridad {notice.priority}</span>
-        <span aria-hidden>·</span>
-        <span>{notice.affectedLines.join(', ')}</span>
-      </p>
-      <p className="text-sm text-muted-foreground">
-        <NoticeDates startsAt={notice.startsAt} endsAt={notice.endsAt} />
-      </p>
+    <div className="flex min-w-0 gap-3">
+      <NoticeTypeIcon type={notice.type} priority={notice.priority} />
+      <div className="min-w-0 space-y-2">
+        <div className="space-y-1">
+          <p className="flex flex-wrap items-center gap-1.5">
+            <Badge variant={isUrgentNotice(notice.priority) ? 'destructive' : 'secondary'}>
+              {NOTICE_TYPE_LABELS[notice.type]}
+            </Badge>
+            <Badge variant={STATUS_BADGE_VARIANTS[status]}>{NOTICE_STATUS_LABELS[status]}</Badge>
+          </p>
+          <p className="leading-snug font-semibold">{notice.title}</p>
+        </div>
+        <NoticeLines lines={notice.affectedLines} />
+        <div className="text-sm text-muted-foreground tabular-nums">
+          <p>Prioridad {notice.priority}</p>
+          <p>{describeDates(notice)}</p>
+        </div>
+      </div>
     </div>
   )
 }

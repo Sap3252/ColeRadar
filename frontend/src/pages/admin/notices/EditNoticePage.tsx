@@ -49,7 +49,7 @@ export function EditNoticePage() {
   }
 
   return (
-    <div className="mx-auto max-w-xl">
+    <div className="max-w-2xl">
       <BackLink to={PATHS.adminNotices}>Avisos</BackLink>
       {renderContent()}
     </div>

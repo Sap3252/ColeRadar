@@ -12,9 +12,9 @@ interface AdminNoticeItemProps {
 
 export function AdminNoticeItem({ notice, onDelete }: AdminNoticeItemProps) {
   return (
-    <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+    <li className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
       <AdminNoticeSummary notice={notice} />
-      <div className="flex shrink-0 gap-2">
+      <div className="flex shrink-0 flex-wrap gap-2">
         <Button asChild variant="outline" size="sm">
           <Link to={getEditNoticePath(notice.id)}>
             <Pencil aria-hidden />

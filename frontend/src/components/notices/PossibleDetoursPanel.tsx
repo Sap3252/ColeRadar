@@ -14,14 +14,14 @@ import { useListAllPossibleDetoursQuery } from '@/services/transitApi'
 
 function PossibleDetourItem({ detour, color }: { detour: AdminPossibleDetour; color?: string }) {
   return (
-    <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+    <li className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <LineBadge name={detour.line} color={color} />
-        <div className="min-w-0 space-y-1 text-sm">
-          <p className="font-medium">
-            {detour.stop.name} <span className="font-normal text-muted-foreground">· parada {detour.stop.id}</span>
+        <div className="min-w-0">
+          <p className="leading-snug font-semibold">{detour.stop.name}</p>
+          <p className="text-sm text-muted-foreground tabular-nums">
+            Parada {detour.stop.id}, marcada hasta las {formatTime(detour.until)}
           </p>
-          <p className="text-muted-foreground">Marcada hasta las {formatTime(detour.until)}</p>
         </div>
       </div>
       <div className="flex gap-2">

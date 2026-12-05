@@ -92,7 +92,7 @@ export function NoticeSuggestionsPanel() {
           </p>
         </div>
         <Button variant="outline" onClick={handleSync} disabled={isSyncing}>
-          <RefreshCw className={cn(isSyncing && 'animate-spin')} aria-hidden />
+          <RefreshCw className={cn(isSyncing && 'animate-spin motion-reduce:animate-none')} aria-hidden />
           {isSyncing ? 'Buscando…' : 'Buscar novedades'}
         </Button>
       </div>
