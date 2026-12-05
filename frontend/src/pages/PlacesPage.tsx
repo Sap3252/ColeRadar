@@ -122,7 +122,8 @@ export function PlacesPage() {
         description="Hospitales, facultades, terminales y otros destinos frecuentes de Rosario."
       />
       <div className="grid gap-6 lg:grid-cols-2">
-        <section ref={listSectionRef} aria-label="Listado de lugares" className="scroll-mt-4 space-y-4">
+        {/* min-w-0: sin él, la fila de categorías que se desliza ensancharía la columna y la página. */}
+        <section ref={listSectionRef} aria-label="Listado de lugares" className="min-w-0 scroll-mt-4 space-y-4">
           <PlaceFilters
             search={search}
             category={category}

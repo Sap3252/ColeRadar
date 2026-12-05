@@ -20,7 +20,7 @@ export function NewPlacePage() {
   }
 
   return (
-    <div className="mx-auto max-w-xl">
+    <div className="max-w-2xl">
       <BackLink to={PATHS.adminPlaces}>Lugares</BackLink>
       <PageHeader title="Nuevo lugar" />
       <PlaceForm submitLabel="Crear lugar" onSubmit={handleSubmit} />

@@ -50,7 +50,7 @@ export function EditPlacePage() {
   }
 
   return (
-    <div className="mx-auto max-w-xl">
+    <div className="max-w-2xl">
       <BackLink to={PATHS.adminPlaces}>Lugares</BackLink>
       {renderContent()}
     </div>

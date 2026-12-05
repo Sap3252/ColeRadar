@@ -12,7 +12,7 @@ interface DeactivatedPlaceItemProps {
 
 export function DeactivatedPlaceItem({ place, isRestoring, onRestore, onDelete }: DeactivatedPlaceItemProps) {
   return (
-    <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+    <li className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
       <AdminPlaceSummary place={place} />
       <div className="flex shrink-0 flex-wrap gap-2">
         <Button variant="outline" size="sm" disabled={isRestoring} onClick={() => onRestore(place)}>
