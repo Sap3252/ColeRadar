@@ -9,7 +9,7 @@ export function RegisterPage() {
   return (
     <AuthCard
       title="Crear cuenta"
-      description="Registrate para guardar tus paradas favoritas."
+      description="Registrate para usar el asistente y avisar si pasó el colectivo."
       footer={
         <p>
           ¿Ya tenés cuenta?{' '}
