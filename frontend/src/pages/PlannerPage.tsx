@@ -7,13 +7,16 @@ import { EmptyState } from '@/components/feedback/EmptyState'
 import { LoadError } from '@/components/feedback/LoadError'
 import { LoadingIndicator } from '@/components/feedback/LoadingIndicator'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { SURFACE } from '@/components/layout/surfaces'
 import { LocationSearch } from '@/components/planner/LocationSearch'
 import { placeToEndpoint, type TripEndpoint } from '@/components/planner/tripEndpoint'
 import { TRIP_MODE_LABELS } from '@/components/planner/tripFormat'
 import { TripModeSelector } from '@/components/planner/TripModeSelector'
 import { TripOptionCard } from '@/components/planner/TripOptionCard'
+import { TripPointDot } from '@/components/planner/TripPointDot'
 import { Button } from '@/components/ui/button'
 import { useCurrentLocation } from '@/hooks/useCurrentLocation'
+import { cn } from '@/lib/utils'
 import { PLANNER_DESTINATION_PARAM } from '@/routes/paths'
 import { getApiErrorMessage } from '@/services/apiErrors'
 import { useGetPlaceQuery } from '@/services/placesApi'
@@ -107,6 +110,8 @@ export function PlannerPage() {
             <TripOptionCard
               trip={trip}
               mode={mode}
+              originLabel={origin.label}
+              destinationLabel={destination.label}
               isSelected={index === selectedTripIndex}
               onSelect={() => setSelectedTripIndex(index)}
             />
@@ -124,12 +129,13 @@ export function PlannerPage() {
       />
       {/* En escritorio el mapa ocupa la columna derecha entera; el espacio que sobra va debajo de las opciones. */}
       <div className="grid gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
-        <section aria-label="Origen y destino" className="space-y-4">
+        <section aria-label="Origen y destino" className={cn(SURFACE, 'space-y-4 p-4 sm:p-5')}>
           <LocationSearch
             label="Desde"
             placeholder="Una dirección, una esquina o un lugar"
             value={origin}
             onChange={changeOrigin}
+            marker={<TripPointDot kind="origin" />}
           >
             <Button
               variant="link"
@@ -155,6 +161,7 @@ export function PlannerPage() {
               placeholder="Por ejemplo «Hospital Centenario» o «Córdoba 1500»"
               value={destination}
               onChange={changeDestination}
+              marker={<TripPointDot kind="destination" />}
             />
           )}
           <TripModeSelector mode={mode} onModeChange={changeMode} />

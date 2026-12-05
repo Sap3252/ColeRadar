@@ -17,6 +17,8 @@ interface LocationSearchProps {
   onChange: (endpoint: TripEndpoint | null) => void
   /** Texto con el que arranca el buscador, por ejemplo una dirección que hay que confirmar. */
   initialText?: string
+  /** Marca al lado del nombre del campo, como el punto de salida o de llegada del mapa. */
+  marker?: ReactNode
   /** Otras formas de elegir el punto, como "Usar mi ubicación". */
   children?: ReactNode
 }
@@ -28,6 +30,7 @@ export function LocationSearch({
   value,
   onChange,
   initialText = '',
+  marker,
   children,
 }: LocationSearchProps) {
   const inputId = useId()
@@ -37,7 +40,10 @@ export function LocationSearch({
   if (value) {
     return (
       <div className="space-y-1.5">
-        <p className="text-sm font-medium">{label}</p>
+        <p className="flex items-center gap-2 text-sm font-medium">
+          {marker}
+          {label}
+        </p>
         <div className="flex items-center gap-2 rounded-lg border border-input bg-card px-3 py-2">
           <MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <span className="flex-1 text-sm">{value.label}</span>
@@ -60,7 +66,10 @@ export function LocationSearch({
 
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={inputId}>{label}</Label>
+      <Label htmlFor={inputId}>
+        {marker}
+        {label}
+      </Label>
       <Input
         id={inputId}
         type="search"
