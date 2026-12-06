@@ -1,14 +1,91 @@
-# ColeRadar
+<div align="center">
 
-Aplicación web para viajar en colectivo por Rosario. Muestra las líneas con sus recorridos y paradas, cuánto falta para que llegue cada colectivo y cómo llegar de un punto a otro. También informa los desvíos, cortes y paros vigentes, y tiene un asistente conversacional que junta todo eso en una sola pregunta: "¿cuándo pasa el 101 por Sabin y Avellaneda?" o "voy al Hospital Centenario, ¿qué me conviene tomar?".
+<img src="docs/readme/cover.jpg" alt="ColeRadar: viajá sabiendo cuánto falta" width="100%" />
 
-Trabajo Práctico Final de Metodologías y Desarrollos Web (UAI, Turno Mañana, 2026).
+### Abrí tu parada. Mirá cuánto falta. Subite al que te conviene.
 
-- **Frontend:** https://cole-radar.vercel.app
-- **API:** https://coleradar-api.onrender.com (por ejemplo, [`/api/health`](https://coleradar-api.onrender.com/api/health))
-- **Documentación de la API (Swagger 2.0):** https://coleradar-api.onrender.com/api/docs
+Arribos en tiempo real, recorridos, cómo llegar y los desvíos del día para los **colectivos de Rosario**,<br/>
+con un asistente que responde con **datos reales**, nunca inventados.
 
+[![Probar ColeRadar](https://img.shields.io/badge/Probar_ColeRadar-cole--radar.vercel.app-ffb61d?style=for-the-badge&labelColor=1b2530)](https://cole-radar.vercel.app)
+[![Swagger](https://img.shields.io/badge/API-Swagger_2.0-85EA2D?style=for-the-badge&logo=swagger&logoColor=white&labelColor=1b2530)](https://coleradar-api.onrender.com/api/docs)
+
+![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
+![Express](https://img.shields.io/badge/Express_5-000?logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB_Atlas-47A248?logo=mongodb&logoColor=white)
+![Claude](https://img.shields.io/badge/Claude-D97757?logo=anthropic&logoColor=white)
+![Leaflet](https://img.shields.io/badge/Leaflet-199900?logo=leaflet&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000?logo=vercel&logoColor=white)
+![Render](https://img.shields.io/badge/Render-46E3B7?logo=render&logoColor=black)
+
+<sub>Trabajo Práctico Final de Metodologías y Desarrollos Web · UAI · Turno Mañana · 2026</sub>
+
+</div>
+
+---
+
+## El problema
+
+Esperar el colectivo en Rosario es mirar la esquina y adivinar. Los datos existen (la Municipalidad publica los arribos y el Ente de la Movilidad, los desvíos), pero están repartidos en sitios distintos, no se leen bien en el celular y nadie te avisa que tu línea hoy no pasa por tu parada porque hay una obra.
+
+## La solución
+
+**ColeRadar** junta todo en una sola app pensada para el celular: abrís tu parada y ves **cuánto falta para cada colectivo** y si el dato es en tiempo real o programado. Desde ahí ves dónde viene en el mapa, cómo llegar a cualquier lado y qué desvíos hay hoy. Y si no querés tocar nada, le preguntás al asistente: *"¿cuándo pasa el 101 por Sabin y Avellaneda?"*.
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center"><img src="docs/readme/mobile-parada.jpg" width="190" alt="Parada con el próximo colectivo y el radar de arribos" /><br/><sub><b>1. Mirá cuánto falta</b></sub></td>
+    <td align="center"><img src="docs/readme/mobile-linea.jpg" width="190" alt="Recorrido de una línea en el mapa" /><br/><sub><b>2. Seguí el recorrido</b></sub></td>
+    <td align="center"><img src="docs/readme/mobile-como-llego.jpg" width="190" alt="Cómo llego, con el viaje en el mapa y los pasos" /><br/><sub><b>3. Planeá el viaje</b></sub></td>
+    <td align="center"><img src="docs/readme/mobile-asistente.jpg" width="190" alt="El asistente respondiendo cuándo pasa una línea" /><br/><sub><b>4. O preguntale al asistente</b></sub></td>
+  </tr>
+</table>
+</div>
+
+> [!NOTE]
 > El backend está en el plan gratuito de Render, que lo apaga cuando no se usa: el primer pedido después de un rato puede tardar entre 30 y 60 segundos.
+
+---
+
+## Qué lo hace distinto
+
+| | |
+|---|---|
+| **Radar de arribos** | El próximo colectivo en grande y el resto en una escala de 0 a 20 minutos, para ver de un vistazo cuál llega primero. Cada arribo dice si es en tiempo real o programado, y si viene atrasado. |
+| **Un asistente que no inventa** | Es un agente sobre Claude con herramientas: cada horario, línea o desvío sale de los datos de la app o de la API municipal, nunca del texto del modelo. |
+| **Pensado para una API que bloquea la nube** | La API de la Municipalidad no les responde a los servidores en la nube. Los arribos y el planificador los pide el navegador directo, y hasta las herramientas del asistente se ejecutan en el navegador cuando hace falta. |
+| **Desvíos del Ente con IA** | El admin toca "Buscar novedades": el backend lee el documento de desvíos del Ente de la Movilidad y Claude arma un borrador de aviso con líneas, fechas y prioridad. Nada se publica sin que el admin lo revise. |
+| **¿Pasó el colectivo?** | Cuando un arribo llega a 0 minutos, los usuarios votan. Si varios dicen que no pasó, la línea queda marcada como posible desvío en esa parada. |
+| **Todo en el mapa** | Recorridos de ida y vuelta, la parada propia, dónde estaría el colectivo, los lugares de interés y el punto exacto de cada desvío. |
+| **Un solo contrato** | Los mismos esquemas Zod de `shared/` validan los formularios en el navegador, los pedidos en el servidor y las herramientas del asistente. |
+
+---
+
+## En escritorio
+
+<div align="center">
+<img src="docs/readme/desktop-linea.jpg" alt="Ficha de una línea con el recorrido en el mapa y la lista de paradas" width="100%" />
+<br/><sub>Ficha de línea: el recorrido en el mapa, fijo a la derecha, y la lista de paradas con la tuya resaltada</sub>
+<br/><br/>
+<img src="docs/readme/desktop-lugares.jpg" alt="Lugares de interés con su imagen y el mapa" width="100%" />
+<br/><sub>Lugares de interés: hospitales, facultades, terminales y parques, con acceso directo a "Cómo llego"</sub>
+</div>
+
+<details>
+<summary><b>Ver más capturas</b></summary>
+<br/>
+<div align="center">
+<img src="docs/readme/desktop-parada.jpg" alt="Parada con el próximo colectivo y el radar de arribos, en escritorio" width="100%" />
+<br/><br/>
+<img src="docs/readme/mobile-inicio.jpg" width="260" alt="Inicio con el acceso a Cómo llego, paradas cercanas y avisos vigentes" />
+</div>
+</details>
+
+---
 
 ## Funcionalidades
 
@@ -117,6 +194,18 @@ ColeRadar/
 
 ### De dónde salen los datos
 
+```mermaid
+flowchart LR
+    N(["Navegador"]) -- "arribos, Cómo llego y direcciones" --> M[("API de la Municipalidad")]
+    N -- "avisos, lugares, votos y chat" --> B["Backend<br/>Express en Render"]
+    B --> DB[("MongoDB Atlas")]
+    B -- "Buscar novedades" --> E["Ente de la Movilidad"]
+    B -- "agente y borradores" --> C["Claude"]
+    B -- "imágenes" --> R[("Cloudflare R2")]
+    M -. "líneas, recorridos y paradas" .-> PC(["PC en Argentina<br/>npm run sync:transit"])
+    PC --> DB
+```
+
 | Dato | Fuente | Quién lo pide |
 |---|---|---|
 | Avisos, lugares, votos, usuarios y sesiones | MongoDB Atlas | El backend |
@@ -147,6 +236,29 @@ Como la API municipal solo les responde a los navegadores, `POST /api/chat` func
 2. El backend consulta a Claude y ejecuta las herramientas del backend que pida.
 3. Si Claude pide una herramienta del navegador, el backend la devuelve como pedido. El navegador la ejecuta con el mismo código de `shared/` que usan las pantallas y vuelve a llamar con el resultado.
 4. Se repite hasta que Claude responde con texto, con un máximo de 8 consultas por pregunta.
+
+```mermaid
+sequenceDiagram
+    actor U as Usuario
+    participant N as Navegador
+    participant B as Backend
+    participant C as Claude
+    participant M as API municipal
+    U->>N: ¿Cuándo pasa el 101 por Sabin y Avellaneda?
+    N->>B: POST /api/chat
+    B->>C: conversación y herramientas
+    C-->>B: buscar_linea("101")
+    B->>B: busca la línea en Mongo
+    B->>C: resultado
+    C-->>B: proximos_arribos(parada)
+    B-->>N: pedido de herramienta del navegador
+    N->>M: arribos de la parada
+    N->>B: POST /api/chat con el resultado
+    B->>C: resultado
+    C-->>B: respuesta en texto
+    B-->>N: respuesta y conversación firmada
+    N-->>U: El 101 Negro pasa en 6 minutos
+```
 
 El backend no guarda la conversación, pero la firma (HMAC con el secreto del servidor) para que no se pueda alterar desde el navegador. `POST /api/chat` exige sesión y tiene un límite de 120 pedidos por hora por usuario.
 
