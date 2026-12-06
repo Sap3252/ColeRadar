@@ -7,7 +7,7 @@
 Arribos en tiempo real, recorridos, cómo llegar y los desvíos del día para los **colectivos de Rosario**,<br/>
 con un asistente que responde con **datos reales**, nunca inventados.
 
-[![Probar ColeRadar](https://img.shields.io/badge/▶_Probar_ColeRadar-cole--radar.vercel.app-ffb61d?style=for-the-badge&labelColor=1b2530)](https://cole-radar.vercel.app)
+[![Probar ColeRadar](https://img.shields.io/badge/Probar_ColeRadar-cole--radar.vercel.app-ffb61d?style=for-the-badge&labelColor=1b2530)](https://cole-radar.vercel.app)
 [![Swagger](https://img.shields.io/badge/API-Swagger_2.0-85EA2D?style=for-the-badge&logo=swagger&logoColor=white&labelColor=1b2530)](https://coleradar-api.onrender.com/api/docs)
 
 ![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
@@ -27,11 +27,11 @@ con un asistente que responde con **datos reales**, nunca inventados.
 
 ---
 
-## 🚏 El problema
+## El problema
 
 Esperar el colectivo en Rosario es mirar la esquina y adivinar. Los datos existen (la Municipalidad publica los arribos y el Ente de la Movilidad, los desvíos), pero están repartidos en sitios distintos, no se leen bien en el celular y nadie te avisa que tu línea hoy no pasa por tu parada porque hay una obra.
 
-## 💡 La solución
+## La solución
 
 **ColeRadar** junta todo en una sola app pensada para el celular: abrís tu parada y ves **cuánto falta para cada colectivo** y si el dato es en tiempo real o programado. Desde ahí ves dónde viene en el mapa, cómo llegar a cualquier lado y qué desvíos hay hoy. Y si no querés tocar nada, le preguntás al asistente: *"¿cuándo pasa el 101 por Sabin y Avellaneda?"*.
 
@@ -51,21 +51,21 @@ Esperar el colectivo en Rosario es mirar la esquina y adivinar. Los datos existe
 
 ---
 
-## ✨ Qué lo hace distinto
+## Qué lo hace distinto
 
 | | |
 |---|---|
-| 📡 **Radar de arribos** | El próximo colectivo en grande y el resto en una escala de 0 a 20 minutos, para ver de un vistazo cuál llega primero. Cada arribo dice si es en tiempo real o programado, y si viene atrasado. |
-| 🤖 **Un asistente que no inventa** | Es un agente sobre Claude con herramientas: cada horario, línea o desvío sale de los datos de la app o de la API municipal, nunca del texto del modelo. |
-| 🌐 **Pensado para una API que bloquea la nube** | La API de la Municipalidad no les responde a los servidores en la nube. Los arribos y el planificador los pide el navegador directo, y hasta las herramientas del asistente se ejecutan en el navegador cuando hace falta. |
-| 🚧 **Desvíos del Ente con IA** | El admin toca "Buscar novedades": el backend lee el documento de desvíos del Ente de la Movilidad y Claude arma un borrador de aviso con líneas, fechas y prioridad. Nada se publica sin que el admin lo revise. |
-| 🙋 **¿Pasó el colectivo?** | Cuando un arribo llega a 0 minutos, los usuarios votan. Si varios dicen que no pasó, la línea queda marcada como posible desvío en esa parada. |
-| 🗺️ **Todo en el mapa** | Recorridos de ida y vuelta, la parada propia, dónde estaría el colectivo, los lugares de interés y el punto exacto de cada desvío. |
-| 🧩 **Un solo contrato** | Los mismos esquemas Zod de `shared/` validan los formularios en el navegador, los pedidos en el servidor y las herramientas del asistente. |
+| **Radar de arribos** | El próximo colectivo en grande y el resto en una escala de 0 a 20 minutos, para ver de un vistazo cuál llega primero. Cada arribo dice si es en tiempo real o programado, y si viene atrasado. |
+| **Un asistente que no inventa** | Es un agente sobre Claude con herramientas: cada horario, línea o desvío sale de los datos de la app o de la API municipal, nunca del texto del modelo. |
+| **Pensado para una API que bloquea la nube** | La API de la Municipalidad no les responde a los servidores en la nube. Los arribos y el planificador los pide el navegador directo, y hasta las herramientas del asistente se ejecutan en el navegador cuando hace falta. |
+| **Desvíos del Ente con IA** | El admin toca "Buscar novedades": el backend lee el documento de desvíos del Ente de la Movilidad y Claude arma un borrador de aviso con líneas, fechas y prioridad. Nada se publica sin que el admin lo revise. |
+| **¿Pasó el colectivo?** | Cuando un arribo llega a 0 minutos, los usuarios votan. Si varios dicen que no pasó, la línea queda marcada como posible desvío en esa parada. |
+| **Todo en el mapa** | Recorridos de ida y vuelta, la parada propia, dónde estaría el colectivo, los lugares de interés y el punto exacto de cada desvío. |
+| **Un solo contrato** | Los mismos esquemas Zod de `shared/` validan los formularios en el navegador, los pedidos en el servidor y las herramientas del asistente. |
 
 ---
 
-## 🖥️ En escritorio
+## En escritorio
 
 <div align="center">
 <img src="docs/readme/desktop-linea.jpg" alt="Ficha de una línea con el recorrido en el mapa y la lista de paradas" width="100%" />
@@ -87,7 +87,7 @@ Esperar el colectivo en Rosario es mirar la esquina y adivinar. Los datos existe
 
 ---
 
-## 🚌 Funcionalidades
+## Funcionalidades
 
 ### Vista pública
 
@@ -114,7 +114,7 @@ Esperar el colectivo en Rosario es mirar la esquina y adivinar. Los datos existe
 - Todo usuario nuevo recibe el rol `user`, que no puede entrar al panel.
 - Las rutas privadas abiertas por URL sin sesión redirigen al inicio de sesión.
 
-## 👥 Integrantes
+## Integrantes
 
 | Integrante | Modelo propio | Otras áreas a cargo |
 |---|---|---|
@@ -164,7 +164,7 @@ Los dos integrantes tienen Pull Requests propios en cada uno.
 
 En los dos modelos, `DELETE /api/<recurso>/:id` hace la baja lógica (`active = false`) y `DELETE /api/<recurso>/:id?hard=true` la física. La baja física de un lugar también borra su imagen de R2; la lógica la conserva, porque el lugar se puede recuperar. Los dados de baja se listan con `GET /api/<recurso>/deactivated` y se recuperan con `PATCH /api/<recurso>/:id/restore`.
 
-## 🛠️ Stack
+## Stack
 
 | Capa | Tecnologías |
 |---|---|
@@ -177,7 +177,7 @@ En los dos modelos, `DELETE /api/<recurso>/:id` hace la baja lógica (`active = 
 | Documentación de la API | Swagger 2.0 con swagger-ui-express |
 | Despliegue | Vercel (frontend) y Render (backend) |
 
-## 🧠 Arquitectura
+## Arquitectura
 
 Monorepo con tres workspaces de npm:
 
@@ -196,13 +196,13 @@ ColeRadar/
 
 ```mermaid
 flowchart LR
-    N(["📱 Navegador"]) -- "arribos, Cómo llego y direcciones" --> M[("API de la Municipalidad")]
+    N(["Navegador"]) -- "arribos, Cómo llego y direcciones" --> M[("API de la Municipalidad")]
     N -- "avisos, lugares, votos y chat" --> B["Backend<br/>Express en Render"]
     B --> DB[("MongoDB Atlas")]
     B -- "Buscar novedades" --> E["Ente de la Movilidad"]
     B -- "agente y borradores" --> C["Claude"]
     B -- "imágenes" --> R[("Cloudflare R2")]
-    M -. "líneas, recorridos y paradas" .-> PC(["💻 PC en Argentina<br/>npm run sync:transit"])
+    M -. "líneas, recorridos y paradas" .-> PC(["PC en Argentina<br/>npm run sync:transit"])
     PC --> DB
 ```
 
@@ -270,7 +270,7 @@ Preguntas de ejemplo:
 - "¿Hay paros o desvíos hoy? ¿Y en la 143?"
 - "¿Cómo llego al hospital más cercano?"
 
-## 🚀 Instalación y ejecución local
+## Instalación y ejecución local
 
 ### Requisitos previos
 
@@ -291,7 +291,7 @@ Preguntas de ejemplo:
    npm install
    ```
 
-2. Crear los archivos de variables de entorno a partir de los ejemplos y completarlos (ver [Variables de entorno](#-variables-de-entorno)).
+2. Crear los archivos de variables de entorno a partir de los ejemplos y completarlos (ver [Variables de entorno](#variables-de-entorno)).
 
    ```bash
    cp backend/.env.example backend/.env
@@ -331,7 +331,7 @@ Desde la raíz del repositorio:
 | `npm run sync:transit` | Copia a Mongo las líneas, recorridos y paradas de la API municipal |
 | `npm run sync:detours` | Trae las novedades del Ente de la Movilidad desde una PC, por si el servidor no llega a su sitio |
 
-## 🔐 Variables de entorno
+## Variables de entorno
 
 Los valores reales no se versionan: cada paquete tiene su `.env.example` con todas las variables y sin secretos.
 
@@ -358,7 +358,7 @@ Los valores reales no se versionan: cada paquete tiene su `.env.example` con tod
 |---|---|
 | `VITE_API_URL` | URL del backend, por ejemplo `http://localhost:3000` |
 
-## 📚 API
+## API
 
 La especificación completa, con los esquemas y las respuestas de cada endpoint, está en [`/api/docs`](https://coleradar-api.onrender.com/api/docs) (Swagger 2.0; el JSON, en `/api/docs.json`).
 
@@ -378,7 +378,7 @@ La especificación completa, con los esquemas y las respuestas de cada endpoint,
 
 Los listados de avisos, lugares, usuarios y sesiones aceptan `?page=&limit=`.
 
-## 📍 Fuentes de datos
+## Fuentes de datos
 
 - Datos de transporte: Municipalidad de Rosario.
 - Desvíos: Ente de la Movilidad de Rosario.
